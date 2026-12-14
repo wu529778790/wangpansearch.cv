@@ -93,9 +93,9 @@ onMounted(ensureLoaded);
 .keyword-chip:hover {
   color: var(--primary);
   background: var(--bg-active);
-  border-color: rgba(15, 118, 110, 0.3);
+  border-color: var(--primary-border);
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.12);
+  box-shadow: 0 4px 10px var(--primary-glow);
 }
 
 .keyword-chip:active {

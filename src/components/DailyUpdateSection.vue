@@ -414,7 +414,7 @@ onBeforeUnmount(teardownObserver);
   height: 6px;
   border-radius: 50%;
   background: var(--primary);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  box-shadow: 0 0 0 3px var(--primary-soft);
   animation: hintPulse 2s ease-in-out infinite;
 }
 

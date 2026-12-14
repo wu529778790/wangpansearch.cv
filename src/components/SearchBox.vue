@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
 
 .search-box.focused {
   border-color: var(--primary);
-  box-shadow: 0 10px 26px rgba(15, 118, 110, 0.14);
+  box-shadow: 0 10px 26px var(--primary-glow);
   transform: translateY(-2px);
 }
 
@@ -218,10 +218,10 @@ onBeforeUnmount(() => {
 @keyframes searchPulse {
   0%,
   100% {
-    box-shadow: 0 8px 32px rgba(15, 118, 110, 0.22);
+    box-shadow: 0 8px 32px var(--primary-glow);
   }
   50% {
-    box-shadow: 0 8px 40px rgba(15, 118, 110, 0.34);
+    box-shadow: 0 8px 40px var(--primary-glow);
   }
 }
 
@@ -260,7 +260,7 @@ onBeforeUnmount(() => {
 .cat-chip:hover {
   color: var(--text-primary);
   border-color: var(--border-medium);
-  background: var(--bg-active, rgba(15, 118, 110, 0.08));
+  background: var(--primary-soft-hover);
 }
 .cat-chip:active {
   transform: scale(0.95);
@@ -270,10 +270,10 @@ onBeforeUnmount(() => {
 }
 .cat-chip.active {
   color: #fff;
-  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #14b8a6));
+  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #7c3aed));
   border-color: transparent;
   font-weight: 600;
-  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+  box-shadow: 0 3px 10px var(--primary-glow);
 }
 
 .search-input {
@@ -332,13 +332,13 @@ onBeforeUnmount(() => {
 }
 
 .action-btn.primary {
-  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #14b8a6));
+  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #7c3aed));
   color: white;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+  box-shadow: 0 4px 12px var(--primary-glow);
 }
 .action-btn.primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.36);
+  box-shadow: 0 8px 18px var(--primary-glow);
 }
 
 .action-btn.ghost {
@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
 .loading-spinner {
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(99, 102, 241, 0.2);
+  border: 2px solid var(--primary-soft);
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;

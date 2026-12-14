@@ -540,9 +540,9 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: rgba(15, 118, 110, 0.1);
+  background: var(--primary-soft);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(15, 118, 110, 0.2);
+  border: 1px solid var(--primary-border);
 }
 .pulse-dot {
   width: 8px;
@@ -594,10 +594,10 @@ onMounted(async () => {
   transform: translateY(-1px);
 }
 .filter-pill.active {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #7c3aed));
   color: white;
   border-color: transparent;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+  box-shadow: 0 4px 12px var(--primary-glow);
 }
 
 /* ===== 结果区 ===== */

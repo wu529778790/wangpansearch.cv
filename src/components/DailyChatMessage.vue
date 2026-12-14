@@ -267,7 +267,7 @@ async function copyAll() {
   font-weight: 700;
   line-height: 15px;
   color: var(--primary);
-  background: var(--primary-soft-bg, rgba(15, 118, 110, 0.08));
+  background: var(--primary-soft);
   border-radius: 4px;
   vertical-align: 1px;
 }
