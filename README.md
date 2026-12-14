@@ -1,91 +1,131 @@
-# PanHub · 全网最全的网盘搜索
+# 云盘搜 · 网盘搜索
 
-> 一个搜索框，搜遍全网网盘资源 —— 即搜即得，找到就能直接保存
+> 一个搜索框，同时查夸克、百度、迅雷、UC、移动等网盘的公开资源
 
-**在线体验**：<https://panhub.shenzjd.com>
+**线上地址**：<https://wangpansearch.cv>
 
-**PanHub 是搜索工具，不是资源站**：不存储、不上传、不分发任何文件，
-展示的链接全部来自网上公开索引，点开即跳转到对应网盘的官方页面。
+云盘搜是**搜索工具**，不是资源站：不存储、不上传、不分发任何文件，展示的链接
+全部来自各网盘的公开分享，点开即跳转到对应网盘的官方页面。
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwu529778790%2Fpanhub.shenzjd.com)
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fwu529778790%2Fpanhub.shenzjd.com)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/wu529778790/panhub.shenzjd.com)
+## 这个仓库是什么
 
-## 为什么是 PanHub
+纯静态前台（Vite + Vue 3），**没有服务端代码**：搜索、转存、登录态全部复用
+PanHub 主站的 API（`src/config.ts` 的 `API_BASE`）。代价是主站不可用时本站搜索
+同样失效，这是「只做前端」的既定取舍。
 
-别的站让你翻列表，PanHub 让你搜到就能存。
+代码最初从 PanHub 开源的静态版复制而来，与上游有两处结构性差异：
 
-- **一次搜索，十个网盘**：聚合频道与第三方索引，自动去重排序，一个关键词搜完
-- **结果直接可用**：点「获取」秒换一条新鲜分享链接，各家口令自动拼好；桌面端
-  直接出二维码，扫码就到手机，省去复制粘贴
-- **不登录也能搜**：搜索对所有人开放，只有真要转存时才登录一次
-- **失效提前标注**：疑似失效打琥珀角标，不让你白点；真实转存会给结论
-- **每天都有新的**：首页「今日更新」实时滚动官方账号最近转存分享的资源
+1. **去掉了 hash 路由**（`#/about` → `/about/`）。hash 页面在搜索引擎眼里不是
+   独立 URL，做 SEO 流量站等于只有首页能被收录。
+2. **内页改为构建期生成的静态 HTML**（不加载 Vue）。爬虫拿到的首屏就是完整
+   正文，百度这类不执行 JS 的引擎也能抓；首屏 0 JS，也比客户端渲染快。
 
-**支持**：阿里云盘 / 夸克 / 百度网盘 / 115 / 迅雷 / UC / 天翼云盘 / 123 网盘 / 移动云盘 / 磁力
+## 目录
 
-## 我们只是搜索工具
-
-PanHub 不生产、不存储、不托管、不传播任何内容。这里出现的每一条链接，都是像
-搜索引擎一样从网上**公开渠道**（公开频道、公开索引站）检索到的分享链接，内容和
-版权归各自源站所有；点开即进入对应网盘的官方页面，是否保存由你和网盘平台决定。
-
-已知涉及侵权投诉的资源会被拦截，不会出现在搜索结果和今日更新里。
-
-## 一键部署
-
-自带 GitHub Pages CI 和三个平台的一键按钮，也能一条 Docker 命令跑起来。产物是
-静态文件，不占服务器、不用数据库，部署完即用。
-
-| 平台 | 怎么做 |
-|------|--------|
-| **GitHub Pages** | fork 后推 `main`，内置 Action 自动构建发布 |
-| **Cloudflare** | 点顶部 **Deploy to Cloudflare** 按钮 |
-| **Vercel / Netlify** | 点顶部对应按钮，一路下一步（自动识别 Vite） |
-| **Docker** | 见下方命令 |
-| **任意静态托管** | `npm run build` 后把 `dist/` 整个传上去 |
-
-> 部署在根路径或 `/仓库名/` 子路径都能正常工作，刷新任何页面都不会 404。
-
-**GitHub Pages 首次开启**：Action 一般会自动开好；若没有，去仓库
-**Settings → Pages** 把 **Source** 选成 **GitHub Actions**，等
-`Deploy to GitHub Pages` 跑完，访问 `https://<用户名>.github.io/<仓库名>/`。
-
-**Docker**（镜像已发布到 Docker Hub 与 GHCR，内含 amd64 / arm64 / armv7，
-`docker run` 会按机器自动选择）：
-
-```bash
-docker run -d --name panhub -p 8080:80 wu529778790/panhub.shenzjd.com:latest
-# 打开 http://localhost:8080
+```
+content/
+  site.json          # 品牌名、域名、标题、描述（唯一事实源）
+  page.css           # 内容页样式（构建期内联）
+  pages/*.json       # 每个静态页一份，slug 决定 URL
+scripts/
+  build-seo.mjs      # 内容页 + /guide/ + 404 + sitemap 生成器
+  gen-icons.py       # 品牌图标与 og.png（一次性工具，产物已入库）
+src/
+  config/site.ts     # 读取 content/site.json 并做类型导出
+  config.ts          # API 地址、SDK 地址
+  styles/brand.css   # 品牌配色覆盖层（覆盖 global/dark-mode 的 CSS 变量）
+  views/HomeView.vue # 搜索页（唯一的 Vue 视图）
+index.html           # 应用入口，含首屏静态文案与 JSON-LD
+docker/nginx.conf    # 自托管时的 nginx 配置（真 404 + no-cache）
+wrangler.jsonc       # Cloudflare Workers 静态资产部署配置
 ```
 
-> 想固定版本就把 `latest` 换成某个 commit sha；镜像在每次推 `main` 时由 CI 更新。
+## 开发与构建
 
-## 页面
+```bash
+npm install
+npm run dev        # 本地调试搜索页（内容页要看构建产物）
+npm run build      # vite build + 生成静态页与 sitemap
+npm run preview    # 预览 dist/
+npm run typecheck
+```
 
-| 地址 | 页面 |
-|------|------|
-| `/` | 搜索（含今日更新） |
-| `/#/about` | 官方声明 |
-| `/#/privacy` | 隐私与数据处理说明 |
+`npm run dev` 只跑搜索页。要看 `/guide/`、`/about/` 这些静态页，先 `npm run
+build` 再 `npm run preview`，或者 `cd dist && python3 -m http.server`。
 
-## 登录
+## 新增一篇内容页
 
-搜索无需登录；「获取」转存需要一次登录：关注公众号 + 验证码，或小程序扫码。
+1. 在 `content/pages/` 新建一个 JSON（字段参考现有文件）：
 
-## 注意
+```json
+{
+  "slug": "guide/xxx",
+  "section": "guide",
+  "sectionName": "使用指南",
+  "title": "页面标题（带品牌尾巴）",
+  "description": "120 字以内的描述",
+  "h1": "页面上的一级标题",
+  "updated": "2026-12-14",
+  "intro": "导语",
+  "sections": [
+    {
+      "h2": "小节标题",
+      "paragraphs": ["…"],
+      "bullets": ["…"],
+      "note": "列表之后补的一段话"
+    }
+  ],
+  "faq": [{ "q": "问题", "a": "回答" }],
+  "related": ["guide/how-to-save"]
+}
+```
 
-- 请用浏览器访问，不要用脚本或服务端代理转发请求
-- 请勿在仓库中提交密钥或私有配置
+2. `npm run build`。`/guide/` 索引与 `sitemap.xml` 会自动带上它。
 
-## 免责声明
+注意事项：
 
-- PanHub 是搜索工具，不存储、不上传、不分发任何文件，不对第三方内容负责
-- 所有结果均来自网上公开渠道，版权归原权利人；请遵守当地法律与各网盘平台条款
-- 如认为某条结果侵犯权益，请联系源站，或在本仓库提交 issue，我们会核实处理
+- `slug` 就是 URL，发布后改动等于换地址，需要自己做 301；
+- 同一个对象里不要重复写 `paragraphs`——JSON 会静默覆盖丢失内容（构建脚本已加
+  重复键检查，遇到会直接报错）；列表后面补话请用 `note`；
+- 内容要真能解决问题。批量生成的模板化短文会被当成 doorway page，新域名尤其
+  容易被判低质。
 
-## 开源协议
+## 部署
 
-本项目基于 [PolyForm Noncommercial License 1.0.0](./LICENSE) 授权：个人学习、研究等
-**非商业用途**可自由使用、修改与分发；任何商业用途（销售、收费、商业部署、广告变现）
-需事先获得作者书面授权。
+**Cloudflare Workers（推荐）**
+
+```bash
+npx wrangler deploy
+```
+
+`wrangler.jsonc` 里有两个关键设置：
+
+- `html_handling: "force-trailing-slash"`：`/about` 301 到 `/about/`，与
+  canonical、sitemap、内链一致，避免同一页面出现两个地址；
+- `not_found_handling: "404-page"`：未知路径返回真 404 + `404.html`。
+  **不要**改成 `single-page-application`（那会让所有瞎写的 URL 都返回 200，
+  变成软 404）。
+
+**Docker / 自托管**
+
+```bash
+docker build -t wangpansearch .
+docker run -d --name wangpansearch -p 8080:80 wangpansearch
+```
+
+nginx 配置见 `docker/nginx.conf`，同样是真 404 + `no-cache` 协商缓存（产物文件
+名固定不打 hash，不能上 immutable 长缓存）。
+
+## 上线检查清单
+
+- [ ] `content/site.json` 的 `url` 与 `index.html` 的 canonical / og 一致
+- [ ] apex 与 www 只留一个 200，另一个 301
+- [ ] Google Search Console、Bing、百度站长各提交一次 `sitemap.xml`
+- [ ] `robots.txt` 的 `Disallow: /*?q=` 生效（搜索态不进索引）
+- [ ] 与 `panhub.shenzjd.com` 之间没有任何互相链接
+
+## 边界
+
+- 版权投诉与成人内容在服务端拦截，不出现在结果里；
+- 不提供任何客户端、安装包、代找代下服务；
+- 登录只用于识别账号与限流，不读取通讯录、朋友圈等数据。
