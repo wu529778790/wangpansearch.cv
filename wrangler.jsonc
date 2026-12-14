@@ -1,26 +1,38 @@
 /**
- * Cloudflare 部署配置（Workers 静态资产模式托管 dist/）
+ * Cloudflare Workers 部署配置
  *
- * - build.command：部署向导克隆仓库后先跑构建（vite build + 静态页生成）
+ * - main：极薄的入口脚本，只做 www → apex 的 301（见 worker/index.ts）
+ * - build.command：部署前先构建（vite build + 静态页生成）
  * - assets.directory：托管构建产物
- * - html_handling = "force-trailing-slash"：`/about` 301 到 `/about/`，
- *   与构建期写入的 canonical、sitemap、内链完全一致，避免同一页面出现
- *   两个可访问地址（重复内容）
+ * - assets.binding：Worker 里通过 env.ASSETS.fetch() 取静态文件
+ * - run_worker_first：**必须开**。静态资产默认优先命中，`/` 这类真实存在的
+ *   资源不会进 Worker，www 重定向就失效了
+ * - html_handling = "force-trailing-slash"：`/about` 301 到 `/about/`，与
+ *   canonical、sitemap、内链一致，避免同一页面出现两个可访问地址
  * - not_found_handling = "404-page"：**刻意不用** single-page-application。
  *   本站只有 `/` 是应用入口，其余都是构建期生成的独立 HTML；用 SPA 回退会让
- *   任何瞎写的 URL 都返回 200 + 首页副本（软 404），搜索引擎会把它们当成大量
- *   重复页面。这里改成命中 404.html 并返回真正的 404 状态码。
+ *   任何瞎写的 URL 都返回 200 + 首页副本（软 404），搜索引擎会当成大量重复页面。
  *
- * 手动部署：npx wrangler deploy
+ * routes 里的 custom_domain 由 wrangler 自动创建 DNS 记录与证书，前提是该
+ * hostname 上没有已存在的 A/CNAME（绑定前需先删掉指向旧源站的那两条 A 记录）。
+ *
+ * 手动部署：npm run deploy
  */
 {
   "name": "wangpansearch",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-09-24",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page"
   },
+  "routes": [
+    { "pattern": "wangpansearch.cv", "custom_domain": true },
+    { "pattern": "www.wangpansearch.cv", "custom_domain": true }
+  ],
   "build": {
     "command": "npm run build"
   }

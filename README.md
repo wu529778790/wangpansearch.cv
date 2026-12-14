@@ -37,7 +37,8 @@ src/
   views/HomeView.vue # 搜索页（唯一的 Vue 视图）
 index.html           # 应用入口，含首屏静态文案与 JSON-LD
 docker/nginx.conf    # 自托管时的 nginx 配置（真 404 + no-cache）
-wrangler.jsonc       # Cloudflare Workers 静态资产部署配置
+worker/index.ts      # Worker 入口：www → apex 301，其余原样交给静态资产
+wrangler.jsonc       # Cloudflare Workers 配置（自定义域、静态资产、路由行为）
 ```
 
 ## 开发与构建
@@ -92,21 +93,29 @@ build` 再 `npm run preview`，或者 `cd dist && python3 -m http.server`。
 
 ## 部署
 
-**Cloudflare Workers（推荐）**
+**Cloudflare Workers（当前线上用法）**
 
 ```bash
-npx wrangler deploy
+npm run deploy          # 等价于 wrangler deploy，会先跑构建
+npm run deploy:dry      # 只校验配置与打包，不上传
 ```
 
-`wrangler.jsonc` 里有两个关键设置：
+Worker 名 `wangpansearch`，自定义域 `wangpansearch.cv` 与 `www.wangpansearch.cv`
+都绑在它上面（wrangler 自动建 DNS 记录与证书）：
 
-- `html_handling: "force-trailing-slash"`：`/about` 301 到 `/about/`，与
-  canonical、sitemap、内链一致，避免同一页面出现两个地址；
-- `not_found_handling: "404-page"`：未知路径返回真 404 + `404.html`。
-  **不要**改成 `single-page-application`（那会让所有瞎写的 URL 都返回 200，
-  变成软 404）。
+- `www` 由 `worker/index.ts` **301** 到 apex，避免两个地址同时 200 变成重复内容；
+- 不带斜杠的内页（`/about`）同样在 Worker 里 301 到 `/about/`——静态资产的
+  `force-trailing-slash` 只发 307，搜索引擎不会合并两个地址；
+- 未知路径返回真 404 + `404.html`（`not_found_handling: "404-page"`），
+  **不要**改成 `single-page-application`（那会让所有瞎写的 URL 都 200）；
+- `run_worker_first: true` 是必须的：静态资产默认优先命中，`/` 这种真实存在的
+  资源不会进 Worker，上面两个重定向就都失效了。
 
-**Docker / 自托管**
+首次给一个已有站点换绑时要注意：hostname 上如果已经有 A / CNAME 记录，
+绑定会报 `already has externally managed DNS records`，需要先删掉旧记录再
+`npm run deploy`。
+
+**Docker / 自托管**（备用，不用于线上）
 
 ```bash
 docker build -t wangpansearch .
@@ -118,11 +127,11 @@ nginx 配置见 `docker/nginx.conf`，同样是真 404 + `no-cache` 协商缓存
 
 ## 上线检查清单
 
-- [ ] `content/site.json` 的 `url` 与 `index.html` 的 canonical / og 一致
-- [ ] apex 与 www 只留一个 200，另一个 301
+- [x] apex 与 www：`www` 301 到 apex（Worker 实现，已验证）
+- [x] `robots.txt` 的 `Disallow: /*?q=` 生效（搜索态不进索引）
+- [x] canonical / sitemap 全部指向 `https://wangpansearch.cv/...`
 - [ ] Google Search Console、Bing、百度站长各提交一次 `sitemap.xml`
-- [ ] `robots.txt` 的 `Disallow: /*?q=` 生效（搜索态不进索引）
-- [ ] 与 `panhub.shenzjd.com` 之间没有任何互相链接
+- [ ] 与 `panhub.shenzjd.com` 之间保持零互链（代码里已无互链，发文时也别加）
 
 ## 边界
 
