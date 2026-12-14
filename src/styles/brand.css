@@ -95,7 +95,4 @@
 
   --border-light: #252f45;
   --border-medium: #33405c;
-
-  /* 深色下 #7d8794 在 #141b2b 上约 4.9:1，够用，直接沿用上游即可 */
-  --text-tertiary: #8891a3;
 }
