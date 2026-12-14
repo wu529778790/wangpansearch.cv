@@ -1,20 +1,25 @@
 /**
- * Cloudflare 部署配置（README 顶部「Deploy to Cloudflare」按钮依赖本文件识别工程）
+ * Cloudflare 部署配置（Workers 静态资产模式托管 dist/）
  *
- * 采用 Workers 静态资产模式托管 dist/（与 Pages 同级能力，官方现役推荐）：
- * - build.command：部署向导克隆仓库后先跑构建
- * - assets.directory：托管 vite 产物
- * - not_found_handling = "single-page-application"：未命中路径回退 index.html，
- *   等价于 nginx 的 try_files 兜底
+ * - build.command：部署向导克隆仓库后先跑构建（vite build + 静态页生成）
+ * - assets.directory：托管构建产物
+ * - html_handling = "force-trailing-slash"：`/about` 301 到 `/about/`，
+ *   与构建期写入的 canonical、sitemap、内链完全一致，避免同一页面出现
+ *   两个可访问地址（重复内容）
+ * - not_found_handling = "404-page"：**刻意不用** single-page-application。
+ *   本站只有 `/` 是应用入口，其余都是构建期生成的独立 HTML；用 SPA 回退会让
+ *   任何瞎写的 URL 都返回 200 + 首页副本（软 404），搜索引擎会把它们当成大量
+ *   重复页面。这里改成命中 404.html 并返回真正的 404 状态码。
  *
  * 手动部署：npx wrangler deploy
  */
 {
-  "name": "panhub",
+  "name": "wangpansearch",
   "compatibility_date": "2026-09-24",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
   },
   "build": {
     "command": "npm run build"

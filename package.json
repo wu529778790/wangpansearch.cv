@@ -1,14 +1,15 @@
 {
-  "name": "panhub-standalone",
-  "version": "1.0.0",
+  "name": "wangpansearch",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "PanHub · 全网网盘聚合搜索",
+  "description": "云盘搜 · 网盘搜索（静态前台，后端复用 PanHub 主站 API）",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-seo.mjs",
     "preview": "vite preview --port 4173",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "icons": "python3 scripts/gen-icons.py"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

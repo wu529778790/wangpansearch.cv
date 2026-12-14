@@ -1,0 +1,325 @@
+/*
+ * 内容页样式（构建期内联进每个静态页）
+ *
+ * 只服务 /guide/、/about、/privacy、404 这类纯静态页；搜索页的样式在
+ * src/styles/ 下，两套互不影响。
+ *
+ * 约束：不引外部字体、不加载任何 JS —— 内容页存在的意义就是「首屏即有正文」，
+ * 加一个字体请求就慢一个 RTT（尤其国内访问 unpkg/Google Fonts 常年抖动）。
+ */
+
+:root {
+  --ink: #111827;
+  --ink-soft: #4b5563;
+  --ink-mute: #9ca3af;
+  --line: #e5e7eb;
+  --bg: #ffffff;
+  --bg-soft: #f8fafc;
+  --brand: #4f46e5;
+  --brand-soft: #eef2ff;
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e5e7eb;
+    --ink-soft: #b3bac6;
+    --ink-mute: #7b8494;
+    --line: #26304a;
+    --bg: #0b1020;
+    --bg-soft: #131a2c;
+    --brand: #a5b4fc;
+    --brand-soft: #1b2440;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.78;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 12px;
+  top: 12px;
+  background: var(--bg);
+  padding: 8px 12px;
+  border-radius: 8px;
+  z-index: 9;
+}
+
+/* ===== 顶栏 ===== */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 20px;
+}
+
+.top__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.top__brand img {
+  border-radius: 7px;
+  display: block;
+}
+
+.top__nav {
+  display: flex;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.top__nav a {
+  color: inherit;
+}
+
+.top__search {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.top__search input,
+.cta input {
+  width: 190px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+}
+
+.top__search input:focus,
+.cta input:focus {
+  border-color: var(--brand);
+}
+
+.top__search button,
+.cta button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .top__search button,
+  .cta button {
+    color: #10142a;
+  }
+}
+
+/* ===== 正文 ===== */
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 20px 56px;
+}
+
+h1 {
+  font-size: 30px;
+  line-height: 1.35;
+  margin: 18px 0 10px;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 34px 0 10px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 10px 0;
+  color: var(--ink-soft);
+}
+
+ul,
+ol {
+  color: var(--ink-soft);
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+.crumb {
+  font-size: 13px;
+  color: var(--ink-mute);
+  margin: 0;
+}
+
+.crumb a {
+  color: var(--ink-mute);
+}
+
+.meta {
+  font-size: 13px;
+  color: var(--ink-mute);
+  margin: 0 0 18px;
+}
+
+/* 列表后补的一段话（note 字段） */
+.note {
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.lead {
+  font-size: 17px;
+  color: var(--ink);
+}
+
+article section + section {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
+/* ===== FAQ ===== */
+.faq details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin: 10px 0;
+  background: var(--bg-soft);
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.faq summary::marker {
+  color: var(--brand);
+}
+
+.faq details p {
+  margin: 10px 0 2px;
+}
+
+/* ===== 相关链接 / 卡片 ===== */
+.related ul,
+.cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.cards li a,
+.related li a {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  color: var(--ink);
+}
+
+.cards li a strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.cards li a span {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* ===== 页尾 CTA ===== */
+.cta {
+  margin-top: 36px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+}
+
+.cta p {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cta form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cta input {
+  flex: 1 1 200px;
+  background: var(--bg);
+}
+
+/* ===== 页脚 ===== */
+.foot {
+  border-top: 1px solid var(--line);
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 22px 20px 48px;
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+
+.foot__links {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.foot__links a {
+  color: var(--ink-soft);
+}
+
+.foot p {
+  margin: 6px 0;
+  color: var(--ink-mute);
+  font-size: 13px;
+}
