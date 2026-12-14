@@ -8,16 +8,16 @@
     </div>
 
     <!--
-      顶栏只保留右上角的登录/头像。
-      原来这里挂的是 site-navbar（左侧品牌 + 中间菜单 + 右侧头像），但首页
-      hero 区本身就有「logo + 站名」，顶栏再放一遍品牌是重复；菜单（使用指南/
-      关于/隐私政策）已经在页脚，搜索站的首屏越干净越好。
-      头像组件与本站共用同一个 wx-auth 单例，登录成功会同步到 isVerified，
-      因此搜索前的认证校验不会重复弹窗。
+      顶栏整体去掉：未登录时页面顶部不再有任何按钮，避免一个孤零零的「登录」
+      贴在右上角显得突兀。登录不是入口级功能——点「获取」转存时才需要，
+      useTransfer 会直接吊起 wx-auth 弹窗，登录成功后自动重试本次获取。
+      只有已经登录的用户才在右上角看到一个浮动头像（可进设置/退出），
+      fixed 定位不占布局高度，所以未登录时页面顶部是干净的。
     -->
-    <header class="app-bar">
-      <user-avatar fixed="false" portal="false" size="2.2rem"></user-avatar>
-    </header>
+    <user-avatar
+      v-if="isVerified"
+      offset="0.9rem 1rem"
+      size="2.2rem"></user-avatar>
 
     <!-- 公告条 -->
     <div v-if="announcementVisible" class="announce-bar" role="status">
@@ -91,6 +91,7 @@ import { useAnnouncement } from "./composables/useAnnouncement";
 import { useToast } from "./composables/useToast";
 import { useDarkMode } from "./composables/useDarkMode";
 import { SITE_NAME } from "./config/site";
+import { isVerified } from "./api/auth";
 
 const year = new Date().getFullYear();
 
@@ -177,21 +178,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* ===== 顶栏（只有右上角头像/登录） ===== */
-.app-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  /* 右边缘与 .main 的内容对齐（同 max-width + 同 24px 内边距） */
-  padding: 16px 24px 0;
-  /* 头像脚本加载前 <user-avatar> 是未知元素、高度为 0，
-     这里预留高度，避免加载完成后页面往下跳 */
-  min-height: 56px;
-}
-
 /* ===== 布局骨架 ===== */
 .layout {
   /* 用文档级滚动（不设 height + overflow-y）：
@@ -256,15 +242,23 @@ onBeforeUnmount(() => {
 
 /* ===== 公告条 ===== */
 .announce-bar {
+  /* 一条居中的胶囊提示，不做整行色带：
+     整行渐变会让页面顶部像被切了一刀，和下面的卡片式内容也不搭。
+     最大宽度给右侧的浮动头像留出位置，避免已登录时两者重叠。 */
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 12px;
-  padding: 7px 16px;
-  background: linear-gradient(90deg, rgba(15, 118, 110, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%);
-  border-bottom: 1px solid rgba(15, 118, 110, 0.12);
+  gap: 6px;
+  width: fit-content;
+  max-width: min(calc(100vw - 120px), 720px);
+  margin: 14px auto 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.5;
