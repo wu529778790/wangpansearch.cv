@@ -20,9 +20,16 @@
       size="2.2rem"></user-avatar>
 
     <!-- 公告条 -->
-    <div v-if="announcementVisible" class="announce-bar" role="status">
+    <div
+      v-if="announcementVisible"
+      class="announce-bar"
+      :class="{ 'announce-bar--auth': isVerified }"
+      role="status">
       <span class="announce-bar__icon" aria-hidden="true">📢</span>
-      <div ref="viewportEl" class="announce-bar__viewport">
+      <div
+        ref="viewportEl"
+        class="announce-bar__viewport"
+        :class="{ 'announce-bar__viewport--scrolling': scrollDistance > 0 }">
         <span :key="announcementIndex" class="announce-bar__slide">
           <span
             ref="textEl"
@@ -244,13 +251,14 @@ onBeforeUnmount(() => {
 .announce-bar {
   /* 一条居中的胶囊提示，不做整行色带：
      整行渐变会让页面顶部像被切了一刀，和下面的卡片式内容也不搭。
-     最大宽度给右侧的浮动头像留出位置，避免已登录时两者重叠。 */
+     宽度只让出左右各 16px——原先固定留 120px 给右上角头像，可未登录时
+     根本没有头像，390px 视口下可视区被压到 171px，公告只能看到半句话。 */
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   width: fit-content;
-  max-width: min(calc(100vw - 120px), 720px);
+  max-width: min(calc(100vw - 32px), 720px);
   margin: 14px auto 0;
   padding: 5px 14px;
   border-radius: 999px;
@@ -263,12 +271,34 @@ onBeforeUnmount(() => {
   color: var(--text-secondary);
   line-height: 1.5;
 }
+/* 已登录时右上角才有浮动头像（fixed，约 2.2rem 宽 + 1rem 边距），这一档才需要让位 */
+.announce-bar--auth {
+  max-width: min(calc(100vw - 104px), 720px);
+}
 .announce-bar__viewport {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-align: center;
+}
+/* 需要来回滚动时两端渐隐：否则超长文案会被容器齐边切断，看着像渲染坏了。
+   左侧只收 6px——起点是 translateX(0)，渐隐太宽会让第一个字始终发虚。 */
+.announce-bar__viewport--scrolling {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
 }
 .announce-bar__slide {
   display: inline-block;
