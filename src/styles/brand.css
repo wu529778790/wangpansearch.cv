@@ -16,6 +16,10 @@
   --primary-dark: #4338ca;
   --secondary: #0ea5e9;
 
+  /* 主渐变色的收尾色：上游把 `linear-gradient(135deg, var(--primary), #14b8a6)`
+     里的第二个色写死成了旧品牌的青绿，改用这个变量才能真正换掉观感 */
+  --brand-gradient-end: #7c3aed;
+
   --primary-glow: rgba(79, 70, 229, 0.28);
   --accent-glow: rgba(14, 165, 233, 0.28);
 
@@ -29,6 +33,8 @@
   --primary: #818cf8;
   --primary-dark: #6366f1;
   --secondary: #38bdf8;
+
+  --brand-gradient-end: #a78bfa;
 
   --primary-glow: rgba(129, 140, 248, 0.32);
   --accent-glow: rgba(56, 189, 248, 0.28);

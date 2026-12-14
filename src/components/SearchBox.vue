@@ -270,7 +270,7 @@ onBeforeUnmount(() => {
 }
 .cat-chip.active {
   color: #fff;
-  background: linear-gradient(135deg, var(--primary), #14b8a6);
+  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #14b8a6));
   border-color: transparent;
   font-weight: 600;
   box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
@@ -332,7 +332,7 @@ onBeforeUnmount(() => {
 }
 
 .action-btn.primary {
-  background: linear-gradient(135deg, var(--primary), #14b8a6);
+  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #14b8a6));
   color: white;
   box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
 }

@@ -561,7 +561,7 @@ function formatDate(d?: string) {
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  background: linear-gradient(135deg, var(--primary), #14b8a6);
+  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #14b8a6));
   color: white;
   border: none;
   border-radius: var(--radius-md);

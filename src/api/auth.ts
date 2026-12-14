@@ -243,7 +243,7 @@ async function promptLogin(): Promise<boolean> {
  * - 本地无 Cookie → 必然是未登录，直接弹窗（不等 SDK 静默校验，避免首搜白等）
  * - 有 Cookie → 等静默校验收敛；有效则静默放行，无效则弹窗
  *
- * 补充（顶部导航接入后）：用户可能是刚在 site-navbar 的头像入口登录的，
+ * 补充（顶栏头像接入后）：用户可能是刚在 <user-avatar> 入口登录的，
  * 此时 Cookie 已有、但页面加载期的静默校验早已跑完（isVerified 仍为 false）。
  * 这种情况下主动再校验一次，避免「明明已登录，点搜索又弹一遍窗」。
  */

@@ -8,11 +8,16 @@
     </div>
 
     <!--
-      顶部导航：外部 Web Component（站点导航 + 头像登录）。
-      登录态与本页共用同一个 wx-auth 单例，登录成功会同步到 isVerified，
+      顶栏只保留右上角的登录/头像。
+      原来这里挂的是 site-navbar（左侧品牌 + 中间菜单 + 右侧头像），但首页
+      hero 区本身就有「logo + 站名」，顶栏再放一遍品牌是重复；菜单（使用指南/
+      关于/隐私政策）已经在页脚，搜索站的首屏越干净越好。
+      头像组件与本站共用同一个 wx-auth 单例，登录成功会同步到 isVerified，
       因此搜索前的认证校验不会重复弹窗。
     -->
-    <site-navbar></site-navbar>
+    <header class="app-bar">
+      <user-avatar fixed="false" portal="false" size="2.2rem"></user-avatar>
+    </header>
 
     <!-- 公告条 -->
     <div v-if="announcementVisible" class="announce-bar" role="status">
@@ -172,6 +177,21 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/* ===== 顶栏（只有右上角头像/登录） ===== */
+.app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  /* 右边缘与 .main 的内容对齐（同 max-width + 同 24px 内边距） */
+  padding: 16px 24px 0;
+  /* 头像脚本加载前 <user-avatar> 是未知元素、高度为 0，
+     这里预留高度，避免加载完成后页面往下跳 */
+  min-height: 56px;
+}
+
 /* ===== 布局骨架 ===== */
 .layout {
   /* 用文档级滚动（不设 height + overflow-y）：
@@ -201,14 +221,14 @@ onBeforeUnmount(() => {
 .blob-1 {
   width: 400px;
   height: 400px;
-  background: radial-gradient(circle at 40% 40%, #14b8a6 0%, #0f766e 45%, transparent 72%);
+  background: radial-gradient(circle at 40% 40%, #818cf8 0%, #4f46e5 45%, transparent 72%);
   top: -100px;
   left: -100px;
 }
 .blob-2 {
   width: 300px;
   height: 300px;
-  background: radial-gradient(circle at 40% 40%, #fb7185 0%, #f59e0b 45%, transparent 72%);
+  background: radial-gradient(circle at 40% 40%, #c4b5fd 0%, #7c3aed 45%, transparent 72%);
   bottom: -50px;
   right: -50px;
   animation-delay: 2s;
@@ -216,7 +236,7 @@ onBeforeUnmount(() => {
 .blob-3 {
   width: 250px;
   height: 250px;
-  background: radial-gradient(circle at 40% 40%, #14b8a6 0%, #0ea5e9 45%, transparent 72%);
+  background: radial-gradient(circle at 40% 40%, #38bdf8 0%, #0ea5e9 45%, transparent 72%);
   top: 50%;
   left: 70%;
   animation-delay: 4s;

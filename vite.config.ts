@@ -17,10 +17,9 @@ export default defineConfig({
     vue({
       template: {
         compilerOptions: {
-          // site-navbar 是外部脚本注册的原生 Web Component
-          // （含站点导航与头像登录），提示 Vue 按自定义元素处理，
-          // 否则会被当成未解析组件、渲染不出来
-          isCustomElement: (tag: string) => tag === "site-navbar",
+          // user-avatar 是外部脚本注册的原生 Web Component（登录/头像），
+          // 提示 Vue 按自定义元素处理，否则会被当成未解析组件
+          isCustomElement: (tag: string) => tag === "user-avatar",
         },
       },
     }),
