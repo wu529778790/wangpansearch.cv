@@ -320,7 +320,9 @@ onBeforeUnmount(teardownObserver);
 .daily-head {
   display: flex;
   align-items: flex-end;
-  gap: 14px;
+  /* 36px：给标题右外侧的未读角标（最宽约 25px）留位，否则角标会压到
+     标题最后一个字、或顶到后面的播报文案 */
+  gap: 36px;
   padding: 12px 16px 0;
   border-bottom: 1px solid var(--border-light);
 }
@@ -336,12 +338,12 @@ onBeforeUnmount(teardownObserver);
   white-space: nowrap;
 }
 
-/* 今日更新未读角标：标题文字右上角小红点数字（2026-11-13）。
-   pointer-events:none 保证不挡任何交互 */
+/* 今日更新未读角标：排在标题右外侧，不压在字上（原 top:-7/right:-16 会盖住
+   「新」字的右上角，读起来像标题被污染了）。pointer-events:none 不挡交互 */
 .daily-badge {
   position: absolute;
-  top: -7px;
-  right: -16px;
+  top: -6px;
+  right: -28px;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
@@ -454,7 +456,7 @@ onBeforeUnmount(teardownObserver);
   }
 
   .daily-head {
-    gap: 8px;
+    gap: 32px;
     padding: 10px 12px 0;
   }
 
