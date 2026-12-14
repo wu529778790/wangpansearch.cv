@@ -1,5 +1,14 @@
-/* 全局样式重置和现代化设计系统 */
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Syne:wght@600;700;800&display=swap");
+/* 全局样式重置和现代化设计系统
+ *
+ * 字体：全站用系统字体栈，不再引 Google Fonts。
+ * 原因：站点主力用户在境内，fonts.googleapis.com 经常超时；而这条 @import 位于
+ * 唯一的样式包首行，它不返回，整包样式就不生效——首屏会先白屏/裸排版几秒。
+ * 代价是失去 Manrope 的几何感，换来的是 0 个额外请求与三处页面（首页 / 内页 /
+ * 首屏静态壳）同一套字：
+ *   macOS / iOS → PingFang SC + -apple-system
+ *   Android     → Roboto + Noto Sans（系统自带）
+ *   Windows     → Microsoft YaHei
+ */
 
 @layer base {
 :root {
@@ -86,7 +95,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  font-family: "Manrope", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
   background: var(--bg-body);
   color: var(--text-primary);
   /* 不锁死高度、不禁止溢出：滚动交给文档本身，移动端才有顺滑的原生滚动 */
