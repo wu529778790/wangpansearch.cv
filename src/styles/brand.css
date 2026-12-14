@@ -20,6 +20,11 @@
      里的第二个色写死成了旧品牌的青绿，改用这个变量才能真正换掉观感 */
   --brand-gradient-end: #7c3aed;
 
+  /* 实心按钮底：深色模式里 --primary 会调亮（#818cf8，用于文字/链接），
+     压白字只有 2.98:1；实心块一律用这两档深的，白字稳定在 5.7~6.3:1 */
+  --primary-solid: #4f46e5;
+  --primary-solid-end: #6d28d9;
+
   --primary-glow: rgba(79, 70, 229, 0.28);
   --accent-glow: rgba(14, 165, 233, 0.28);
 
@@ -66,6 +71,11 @@
   --secondary: #38bdf8;
 
   --brand-gradient-end: #a78bfa;
+
+  /* 深色下实心按钮仍用深靛蓝：亮靛蓝（#818cf8）压白字只有 2.98:1，
+     和「深底亮字」的深色模式层次也更一致 */
+  --primary-solid: #4f46e5;
+  --primary-solid-end: #6d28d9;
 
   --primary-glow: rgba(129, 140, 248, 0.32);
   --accent-glow: rgba(56, 189, 248, 0.28);

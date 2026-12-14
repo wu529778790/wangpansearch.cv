@@ -434,7 +434,7 @@ onBeforeUnmount(() => {
   font-size: 13px;
   font-weight: 700;
   line-height: 1.5;
-  color: #b45309;
+  color: var(--warning-ink, #b45309);
 }
 .tsd-newbie-step {
   display: flex;

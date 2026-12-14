@@ -270,7 +270,7 @@ onBeforeUnmount(() => {
 }
 .cat-chip.active {
   color: #fff;
-  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #7c3aed));
+  background: linear-gradient(135deg, var(--primary-solid, #4f46e5), var(--primary-solid-end, #6d28d9));
   border-color: transparent;
   font-weight: 600;
   box-shadow: 0 3px 10px var(--primary-glow);
@@ -332,13 +332,21 @@ onBeforeUnmount(() => {
 }
 
 .action-btn.primary {
-  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #7c3aed));
+  background: linear-gradient(135deg, var(--primary-solid, #4f46e5), var(--primary-solid-end, #6d28d9));
   color: white;
   box-shadow: 0 4px 12px var(--primary-glow);
 }
 .action-btn.primary:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 8px 18px var(--primary-glow);
+}
+/* 空输入时按钮是禁用的：直接用整块降透明度会得到「浅紫底 + 白字」，
+   在浅色底上几乎读不出来。改成中性灰底灰字，禁用语义也更明确。 */
+.action-btn.primary:disabled {
+  background: var(--bg-secondary);
+  color: var(--text-tertiary);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .action-btn.ghost {
@@ -353,31 +361,40 @@ onBeforeUnmount(() => {
   color: var(--text-primary);
 }
 
+/* 暂停 / 继续 / 重置：一屏最多同时出现两个，所以只留一条辅助色轴。
+   琥珀=暂停（等待），绿=继续（恢复），两者互斥；重置是非破坏性动作，
+   不该用红色实心——改成中性描边按钮，把视觉音量让给主 CTA。
+   底色都取够深的一档，白字才稳定 ≥4.5:1（原来的 #f59e0b / #ef4444 底
+   压白字只有 2.2 / 3.8）。 */
 .action-btn.pause {
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  background: #b45309;
   color: white;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  box-shadow: 0 4px 12px var(--warning-glow, rgba(245, 158, 11, 0.3));
 }
 .action-btn.pause:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
 .action-btn.resume {
-  background: linear-gradient(135deg, #10b981, #34d399);
+  background: #047857;
   color: white;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 12px var(--success-glow, rgba(16, 185, 129, 0.3));
 }
 .action-btn.resume:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
 .action-btn.reset {
-  background: linear-gradient(135deg, #ef4444, #f87171);
-  color: white;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+  /* 有 1px 描边，内边距少一档才和旁边无描边的按钮等高 */
+  padding: 7px 11px;
 }
 .action-btn.reset:hover:not(:disabled) {
-  transform: translateY(-1px);
+  color: var(--primary);
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
 }
 
 .loading-spinner {
@@ -412,7 +429,9 @@ onBeforeUnmount(() => {
     padding: 8px 10px;
     font-size: 13px;
   }
-  .action-btn.primary .btn-text,
+  /* 移动端只把「搜索」两个字留着：主 CTA 只剩一个箭头图标会失去语义，
+     且它是这一屏唯一的正向动作。其余图标按钮（重置 / 暂停 / 继续）
+     图标本身足够明确，继续保持方形小尺寸，把宽度让给输入框。 */
   .action-btn.pause .btn-text,
   .action-btn.resume .btn-text,
   .action-btn.reset .btn-text {

@@ -40,6 +40,7 @@
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
 
   --bg-skeleton-shine: rgba(255, 255, 255, 0.04);
+  --warning-ink: #fbbf24;
   --warning-glow: rgba(217, 119, 6, 0.35);
   --success-glow: rgba(5, 150, 105, 0.35);
   --danger-glow: rgba(220, 38, 38, 0.35);
@@ -116,7 +117,7 @@
   color: var(--text-primary);
 }
 .dark .filter-pill.active {
-  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #7c3aed));
+  background: linear-gradient(135deg, var(--primary-solid, #4f46e5), var(--primary-solid-end, #6d28d9));
   color: var(--text-on-primary);
   border-color: transparent;
   box-shadow: 0 4px 12px var(--primary-glow);

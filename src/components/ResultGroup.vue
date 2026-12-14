@@ -461,7 +461,8 @@ function formatDate(d?: string) {
 .meta-tag.suspect {
   background: rgba(245, 158, 11, 0.1);
   border-color: rgba(245, 158, 11, 0.28);
-  color: #b45309;
+  /* 深色底上 #b45309 读不出来，统一走 --warning-ink（深色模式给亮琥珀） */
+  color: var(--warning-ink, #b45309);
 }
 
 /* 疑似失效链接：保留删除线做提示，但**可点**（点击=获取）。
@@ -561,7 +562,11 @@ function formatDate(d?: string) {
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #7c3aed));
+  background: linear-gradient(
+    135deg,
+    var(--primary-solid, #4f46e5),
+    var(--primary-solid-end, #6d28d9)
+  );
   color: white;
   border: none;
   border-radius: var(--radius-md);

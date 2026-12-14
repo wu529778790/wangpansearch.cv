@@ -52,7 +52,16 @@
   --primary-soft: rgba(15, 118, 110, 0.08);
   --primary-soft-hover: rgba(15, 118, 110, 0.15);
   --primary-border: rgba(15, 118, 110, 0.3);
+  /* 实心主按钮的底色（渐变两端）：必须足够深，白字才够 4.5:1。
+     深色模式下 --primary 是偏亮的（用于文字与链接），不能直接拿来当按钮底。 */
+  --primary-solid: #0f766e;
+  --primary-solid-end: #115e59;
   --warning-glow: rgba(245, 158, 11, 0.3);
+  /* 警示文字（暂停提示 / 疑似失效角标 / 首存引导）：#f59e0b 在浅色底上只有
+     2.2:1，浅色要用深一档的 #b45309；深色底上反过来要用亮的 #fbbf24。
+     用变量而不是媒体查询下改规则，是因为 scoped 组件的选择器特异性和
+     `.dark .xxx` 相同，靠加载顺序决胜负太脆。 */
+  --warning-ink: #b45309;
   --success-glow: rgba(16, 185, 129, 0.3);
   --danger-glow: rgba(239, 68, 68, 0.3);
   --accent-glow: rgba(245, 158, 11, 0.3);

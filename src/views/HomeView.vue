@@ -564,7 +564,7 @@ onMounted(async () => {
   background: rgba(245, 158, 11, 0.1);
   border-radius: var(--radius-md);
   border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #f59e0b;
+  color: var(--warning-ink, #b45309);
   font-weight: 500;
 }
 .paused-text {
@@ -594,7 +594,7 @@ onMounted(async () => {
   transform: translateY(-1px);
 }
 .filter-pill.active {
-  background: linear-gradient(135deg, var(--primary), var(--brand-gradient-end, #7c3aed));
+  background: linear-gradient(135deg, var(--primary-solid, #4f46e5), var(--primary-solid-end, #6d28d9));
   color: white;
   border-color: transparent;
   box-shadow: 0 4px 12px var(--primary-glow);
