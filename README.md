@@ -24,7 +24,7 @@ PanHub 主站的 API（`src/config.ts` 的 `API_BASE`）。代价是主站不可
 
 ```
 content/
-  site.json          # 品牌名、域名、标题、描述（唯一事实源）
+  site.json          # 品牌名、域名、标题、描述、Umami 统计（唯一事实源）
   page.css           # 内容页样式（构建期内联）
   pages/*.json       # 每个静态页一份，slug 决定 URL
 scripts/

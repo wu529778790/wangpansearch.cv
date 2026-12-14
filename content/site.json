@@ -9,5 +9,10 @@
   "keywords": "网盘搜索, 云盘搜索, 夸克网盘搜索, 百度网盘搜索, 迅雷网盘搜索, 网盘资源, 资源搜索, 云盘搜",
   "tagline": "一个搜索框，同时查夸克、百度、迅雷、UC、移动等网盘的公开资源，搜到即可跳转保存",
   "themeColor": "#4f46e5",
-  "disclaimer": "云盘搜只做搜索：不存储、不上传、不分发任何文件，全部链接来自各网盘平台的公开分享。"
+  "disclaimer": "云盘搜只做搜索：不存储、不上传、不分发任何文件，全部链接来自各网盘平台的公开分享。",
+  "analytics": {
+    "scriptUrl": "https://analytics.shenzjd.com/script.js",
+    "websiteId": "4bbafdd7-9494-48b4-ade1-4330df5b1845",
+    "domains": "wangpansearch.cv"
+  }
 }

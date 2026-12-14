@@ -44,6 +44,20 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 
     <!--
+      自建 Umami 统计（analytics.shenzjd.com）。
+      data-domains 只允许正式域名上报，本地 dev 与 workers.dev 预览不会进报表。
+      内页（构建期静态页）由 scripts/build-seo.mjs 用 content/site.json 的
+      analytics 字段自动注入，改 ID 时两处一起改。
+      不挂 SRI：脚本内容随 Umami 版本变化，写死哈希会在升级后静默失效；域名是
+      自有服务，不经过第三方 CDN。
+    -->
+    <script
+      defer
+      src="https://analytics.shenzjd.com/script.js"
+      data-website-id="4bbafdd7-9494-48b4-ade1-4330df5b1845"
+      data-domains="wangpansearch.cv"></script>
+
+    <!--
       结构化数据直接写进 HTML（旧版是运行时注入）：
       百度等不执行 JS 的爬虫只能看到首屏 HTML，运行时注入的 JSON-LD 读不到。
     -->

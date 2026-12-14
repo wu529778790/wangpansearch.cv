@@ -164,6 +164,14 @@ const NAV = [
 ];
 
 function layout({ title, description, canonical, body, jsonLd = [], robots = "index, follow" }) {
+  // 统计脚本：只在内页也埋上，否则 /guide/ 带来的自然流量在报表里是空的。
+  // data-domains 限定只在正式域名上报，本地 dev / 预览部署不会污染数据。
+  const analytics = site.analytics
+    ? `<script defer src="${esc(site.analytics.scriptUrl)}" data-website-id="${esc(
+        site.analytics.websiteId
+      )}" data-domains="${esc(site.analytics.domains)}"></script>`
+    : "";
+
   return `<!doctype html>
 <html lang="${site.lang}">
 <head>
@@ -184,6 +192,7 @@ function layout({ title, description, canonical, body, jsonLd = [], robots = "in
 <link rel="icon" type="image/svg+xml" href="/icons/logo.svg" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
+${analytics}
 <style>${css}</style>
 ${jsonLd
   .map(

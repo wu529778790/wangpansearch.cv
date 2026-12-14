@@ -26,6 +26,13 @@ export interface SiteConfig {
   tagline: string;
   themeColor: string;
   disclaimer: string;
+  /** 自建 Umami 统计；缺省则页面不埋点 */
+  analytics?: {
+    scriptUrl: string;
+    websiteId: string;
+    /** 只在这些域名下上报，避免本地调试/预览污染数据 */
+    domains: string;
+  };
 }
 
 export const SITE = siteJson as SiteConfig;
