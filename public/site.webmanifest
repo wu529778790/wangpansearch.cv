@@ -1,32 +1,32 @@
 {
-  "name": "PanHub · 网盘搜索",
-  "short_name": "PanHub",
-  "description": "一站搜百度网盘、夸克网盘、迅雷、UC、移动云盘资源，找到即可复制分享链接免费保存。",
+  "name": "云盘搜 · 网盘搜索",
+  "short_name": "云盘搜",
+  "description": "一个搜索框同时查夸克、百度、迅雷、UC、移动等网盘的公开资源，找到即可复制分享链接保存。",
   "lang": "zh-CN",
-  "background_color": "#ffffff",
-  "theme_color": "#111111",
+  "background_color": "#f7f8fd",
+  "theme_color": "#4f46e5",
   "display": "standalone",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
-      "src": "icons/pwa-192.png",
+      "src": "/icons/pwa-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icons/pwa-512.png",
+      "src": "/icons/pwa-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "icons/pwa-maskable-512.png",
+      "src": "/icons/pwa-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/logo.svg",
+      "src": "/icons/logo.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

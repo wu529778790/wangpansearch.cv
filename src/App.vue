@@ -36,34 +36,40 @@
       <button class="announce-bar__close" type="button" aria-label="关闭公告" title="关闭" @click="dismissAnnouncement">✕</button>
     </div>
 
-    <!-- 主内容区：hash 路由切换视图。KeepAlive 只缓存首页——搜索状态不因去
-         「每日更新」再回来而丢失；独立页面每次进入都重新拉最新数据 -->
+    <!-- 主内容区：只有搜索首页（/about 与 /privacy 是构建期生成的静态页，
+         不经过 Vue，见 content/pages 与 scripts/build-seo.mjs） -->
     <main class="main">
       <KeepAlive include="HomeView">
-        <component :is="currentView" />
+        <HomeView />
       </KeepAlive>
     </main>
 
-    <!-- 页脚（对齐官方站 2026-11-30）：上一行链接、下一行唯一官方站点声明。
-         链接走 hash 路由（纯静态托管无需服务端回退）。
-         （2026-12-12 对齐闭源版：删除 #/daily 页，页脚「每日更新」入口一并去掉。） -->
+    <!-- 页脚：链接指向构建期生成的静态页（真实路径，可被搜索引擎收录），
+         不使用 hash——hash 页面在搜索引擎眼里不是独立 URL。 -->
     <footer class="site-footer">
       <nav class="site-footer__row">
-        <a href="#/about" class="footer-link">关于</a>
+        <a href="/guide/" class="footer-link">使用指南</a>
         <span class="footer-sep" aria-hidden="true">·</span>
-        <a href="#/privacy" class="footer-link">隐私政策</a>
+        <a href="/about/" class="footer-link">关于</a>
         <span class="footer-sep" aria-hidden="true">·</span>
-        <span class="footer-copy">© {{ year }} PanHub</span>
+        <a href="/privacy/" class="footer-link">隐私政策</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-copy">© {{ year }} {{ SITE_NAME }}</span>
       </nav>
       <p class="site-footer__note">
-        请认准唯一官方站点 panhub.shenzjd.com，其他同名站点均非官方运营。
+        本站只做搜索，不存储、不上传任何文件；所有链接均来自网盘的公开分享。
       </p>
     </footer>
 
     <!-- 「获取」等待/复制弹窗（含积分不足看广告、限流、回退等全部状态） -->
     <TransferStatusDialog />
-    <!-- 弹窗公告：内容来自官方站后台配置（/api/notice-popup），关闭时自动不弹 -->
-    <NoticeModal />
+    <!--
+      弹窗公告（/api/notice-popup）暂时不启用：该接口返回的是主站配置的弹窗
+      （QQ 群 / 公众号引导），在新品牌上会直接暴露与主站的关系，用户也会困惑
+      「为什么这个站让我加那个群」。等本站有自己的运营位再开。
+      顶部滚动公告保留：那是「高峰期取链偏慢」这类服务状态提示，与品牌无关。
+    -->
+    <!-- <NoticeModal /> -->
   </div>
 
   <!-- 全站 Toast -->
@@ -75,34 +81,16 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import TransferStatusDialog from "./components/TransferStatusDialog.vue";
-import NoticeModal from "./components/NoticeModal.vue";
 import HomeView from "./views/HomeView.vue";
-import AboutView from "./views/AboutView.vue";
-import PrivacyView from "./views/PrivacyView.vue";
 import { useAnnouncement } from "./composables/useAnnouncement";
 import { useToast } from "./composables/useToast";
 import { useDarkMode } from "./composables/useDarkMode";
-import { currentRoute } from "./router";
-
-// ===== 视图切换（hash 路由，见 src/router.ts） =====
-const VIEWS = {
-  home: HomeView,
-  about: AboutView,
-  privacy: PrivacyView,
-} as const;
+import { SITE_NAME } from "./config/site";
 
 const year = new Date().getFullYear();
 
-const currentView = computed(
-  () => VIEWS[currentRoute.value.name as keyof typeof VIEWS] || HomeView
-);
-
-// 路由切换后回到顶部：hash 导航不会触发浏览器默认的滚动恢复，
-// 从首页滑到底再点「每日更新」时页面会停在中段
-watch(
-  () => currentRoute.value.name,
-  () => window.scrollTo({ top: 0 })
-);
+// （原 hash 路由的视图切换已移除：about / privacy 改为构建期静态页，
+//  首页之外没有需要客户端切换的视图，路由模块随之删除。）
 
 // ===== 公告 =====
 const {

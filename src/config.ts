@@ -8,6 +8,10 @@
  *
  * 为什么写死地址：搜索与「获取」是强登录接口，登录态由官方服务统一校验，
  * 换地址并不能绕过校验；写死可避免部署方误配导致页面白屏。
+ *
+ * 云盘搜（本仓库）与主站共用同一套后端：搜索、转存、登录态全部由主站服务
+ * 提供，本仓库只有前端、没有服务端代码。代价是主站不可用时本站搜索同样失效
+ * ——这是「只做前端」的既定取舍。
  */
 export const API_BASE = "https://panhub.shenzjd.com/api";
 
@@ -33,7 +37,8 @@ export const WX_AUTH_SDK_URLS: readonly string[] = [
 /** 主源（旧配置名保留：app 内动态补插兜底仍先试主源） */
 export const WX_AUTH_SDK_URL = WX_AUTH_SDK_URLS[0];
 
-export const SITE_NAME = "PanHub";
+/** 品牌名（唯一事实源在 src/config/site.ts） */
+export { SITE_NAME } from "./config/site";
 
 /** 每轮搜索的累计结果上限（与后端默认一致：达到后出现「继续」） */
 export const MAX_RESULTS_PER_ROUND = 90;

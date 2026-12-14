@@ -1,8 +1,9 @@
 <template>
   <div class="home">
-    <!-- 品牌区（对齐官方站 2026-09-22 三改）：居中一行「logo + 站名」，
-         下面一句描述，无卡片、无渐变底。搜索站的首屏只需要回答"这是谁、干什么"，
-         剩下的交给下面的搜索框 -->
+    <!-- 品牌区：居中一行「logo + 站名」，下面一句描述，无卡片、无渐变底。
+         搜索站的首屏只需要回答"这是谁、干什么"，剩下的交给下面的搜索框。
+         H1 用「品牌 + 核心词」：既让用户看清站名，也把「网盘搜索」这个核心词
+         放在权重最高的标题里（静态首屏里也有一份同义 H1，见 index.html）。 -->
     <header class="hero">
       <div class="hero-lockup">
         <img
@@ -13,11 +14,11 @@
           height="48"
           fetchpriority="high"
           aria-hidden="true" />
-        <h1 class="hero-brand">PanHub 网盘搜索</h1>
+        <h1 class="hero-brand">{{ SITE.name }} 网盘搜索</h1>
       </div>
       <!-- 注意 span 之间不能换行：Vue 会吃掉元素之间仅含空白的换行文本节点，
            分隔符会跟前后文字黏在一起；间距一律由 .hero-tagline__sep 的 margin 给 -->
-      <p class="hero-tagline"><span>10000000+ 网盘资源免费无偿分享</span><span class="hero-tagline__sep" aria-hidden="true">·</span><span class="hero-tagline__platforms">聚合夸克、百度、迅雷、UC、移动等网盘，</span><span>坚持做最全的网盘搜索引擎</span></p>
+      <p class="hero-tagline"><span>夸克、百度、迅雷、UC、移动等网盘的公开资源</span><span class="hero-tagline__sep" aria-hidden="true">·</span><span class="hero-tagline__platforms">一个搜索框同时查，</span><span>搜到即跳转保存</span></p>
     </header>
 
     <SearchBox
@@ -196,6 +197,7 @@ import { useTransfer } from "../composables/useTransfer";
 import { useSearch } from "../composables/useSearch";
 import { useHotKeywords } from "../composables/useHotKeywords";
 import { platformInfo } from "../config/platforms";
+import { SITE } from "../config/site";
 import { forceVerify } from "../api/auth";
 import { orderDriverGroups } from "../utils/driverPriority";
 import type { MergedLink } from "../types";
@@ -240,9 +242,9 @@ const { keywords: hotKeywords, ensureLoaded: ensureHotKeywords } = useHotKeyword
 // 空状态推荐词：取词表前 5 个（官方站 2026-09-23 口径，替代已下线的热搜统计）
 const emptySuggestions = computed(() => hotKeywords.value.slice(0, 5));
 
-// 站点 logo（与 index.html 的 favicon 同源）
-const LOGO_URL =
-  "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@master/blog/imgx-20260828-151509-5bk7.svg";
+// 站点 logo（与 index.html 的 favicon 同一个文件，站内自托管：
+// 不再引用主站的图床，避免两个域名共用同一份品牌资源）
+const LOGO_URL = "/icons/logo.svg";
 
 // ===== 搜索 =====
 

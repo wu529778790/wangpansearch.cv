@@ -6,39 +6,103 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <!-- 标题与描述按官方站 2026-11-29 口径（GSC 数据重写）：核心词「网盘搜索」
-         放最前，描述里补「盘搜 / 云盘搜索」两个低 CTR 别名词，尾部给「点进去能
-         得到什么」的钩子。路由切换时由 src/router.ts 按页面改写 -->
-    <title>网盘搜索 - 百度网盘、夸克网盘、迅雷资源免费搜 · PanHub</title>
+
+    <!--
+      ⚠️ 下列字面量必须与 src/config/site.ts 保持一致（HTML 里没法 import TS）：
+      title / description / keywords / og / canonical / JSON-LD。
+      改品牌或文案时两边一起改，改完跑 `npm run build`——内页与 sitemap 由
+      scripts/build-seo.mjs 用 content/ 下的同一份数据生成，避免漂移。
+    -->
+    <title>网盘搜索 - 夸克/百度/迅雷网盘资源一站搜 · 云盘搜</title>
     <meta
       name="description"
-      content="PanHub 盘搜·云盘搜索：10000000+ 网盘资源免费领，一站搜百度网盘、夸克网盘、迅雷、UC、移动云盘，找到即可复制分享链接免费保存，点开即用。"
+      content="云盘搜是网盘搜索工具：输入关键词，一次检索夸克、百度、迅雷、UC、移动等网盘的公开分享资源，找到就能复制链接保存，不用挨个平台翻找。"
     />
     <meta
       name="keywords"
-      content="网盘搜索, 百度网盘搜索, 夸克网盘搜索, 迅雷网盘搜索, UC网盘搜索, 移动云盘搜索, 网盘资源搜索, 网盘资源, 资源搜索, 盘搜, PanHub"
+      content="网盘搜索, 云盘搜索, 夸克网盘搜索, 百度网盘搜索, 迅雷网盘搜索, 网盘资源, 资源搜索, 云盘搜"
     />
-    <meta name="theme-color" content="#111111" />
+    <link rel="canonical" href="https://wangpansearch.cv/" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#4f46e5" />
+
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="PanHub" />
-    <meta property="og:title" content="网盘搜索 - 百度网盘、夸克网盘、迅雷资源免费搜 · PanHub" />
+    <meta property="og:site_name" content="云盘搜" />
+    <meta property="og:url" content="https://wangpansearch.cv/" />
+    <meta property="og:title" content="网盘搜索 - 夸克/百度/迅雷网盘资源一站搜 · 云盘搜" />
     <meta
       property="og:description"
-      content="PanHub 盘搜·云盘搜索：10000000+ 网盘资源免费领，一站搜百度网盘、夸克网盘、迅雷、UC、移动云盘，找到即可复制分享链接免费保存，点开即用。"
+      content="云盘搜是网盘搜索工具：输入关键词，一次检索夸克、百度、迅雷、UC、移动等网盘的公开分享资源，找到就能复制链接保存，不用挨个平台翻找。"
     />
-    <meta name="twitter:card" content="summary" />
-    <!-- 站点图标 / PWA manifest 统一使用本地 logo（2026-09-24 起官方站也改为同源
-         加载：少一次第三方 DNS+TLS 握手；SVG 自带圆角，无需额外处理） -->
-    <link rel="icon" type="image/svg+xml" href="./icons/logo.svg" />
-    <link rel="manifest" href="./site.webmanifest" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta property="og:image" content="https://wangpansearch.cv/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/icons/logo.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
+    <!--
+      结构化数据直接写进 HTML（旧版是运行时注入）：
+      百度等不执行 JS 的爬虫只能看到首屏 HTML，运行时注入的 JSON-LD 读不到。
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://wangpansearch.cv/#website",
+        "name": "云盘搜",
+        "alternateName": ["云盘搜 网盘搜索", "wangpansearch"],
+        "url": "https://wangpansearch.cv/",
+        "inLanguage": "zh-CN",
+        "publisher": { "@id": "https://wangpansearch.cv/#organization" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://wangpansearch.cv/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "@id": "https://wangpansearch.cv/#organization",
+        "name": "云盘搜",
+        "url": "https://wangpansearch.cv/",
+        "logo": "https://wangpansearch.cv/icons/logo.svg",
+        "description": "网盘搜索工具，聚合夸克、百度、迅雷等网盘的公开分享资源。"
+      }
+    </script>
+
+    <!--
+      站点导航全局配置：品牌名与站内链接。links 只放本站路径，不放主站或其它
+      兄弟站——两个域名互相链接会被搜索引擎当成同一批站点的镜像，白白浪费
+      新域名的独立权重。
+    -->
+    <script>
+      window.__SITE_NAVBAR_OPTIONS__ = {
+        brand: {
+          text: "云盘搜",
+          href: "/",
+          icon: '<svg viewBox="0 0 512 512" width="22" height="22" aria-hidden="true"><rect x="16" y="16" width="480" height="480" rx="120" fill="#4f46e5"/><circle cx="232" cy="232" r="96" fill="none" stroke="#fff" stroke-width="40"/><path d="M300 300l84 84" stroke="#fff" stroke-width="44" stroke-linecap="round"/></svg>',
+        },
+        links: [
+          { href: "/guide/", label: "使用指南" },
+          { href: "/about/", label: "关于" },
+          { href: "/privacy/", label: "隐私政策" },
+        ],
+        theme: { accent: "#4f46e5", primary: "#4338ca" },
+      };
+    </script>
 
     <!--
       wx-auth 公共登录组件（全局单例 window.WxAuth）+ 顶部导航 Web Component。
-      CDN 容灾（对齐官方站 2026-09-20）：unpkg 主源、jsdelivr 备源，单个源
-      限时 6s，失败/超时立即切下一个——unpkg TCP 黑洞时 onerror/onload 都不
-      触发，必须靠 setTimeout 兜底。SDK 两个源全挂时导航照常加载（登录挂了，
-      页面骨架不能挂）；WxAuth 的 init 由应用内 initAuth 负责（带认证回调）。
+      CDN 容灾：unpkg 主源、jsdelivr 备源，单个源限时 6s，失败/超时立即切下一个
+      ——unpkg TCP 黑洞时 onerror/onload 都不触发，必须靠 setTimeout 兜底。
+      SDK 两个源全挂时导航照常加载（登录挂了，页面骨架不能挂）；WxAuth 的 init
+      由应用内 initAuth 负责（带认证回调）。
     -->
     <script>
       (function () {
@@ -94,9 +158,101 @@
         } catch (e) {}
       })();
     </script>
+
+    <!--
+      首屏静态内容：搜索引擎（尤其不执行 JS 的百度）抓到的就是这一段。
+      Vue 挂载后会替换掉 #app 内部节点，因此不必与组件像素级一致，只要求内容
+      真实、与页面主题一致——不要塞搜索引擎专属的堆词内容，那是镜像站的典型特征。
+    -->
+    <style>
+      .seo-shell {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 20px 64px;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+          "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        line-height: 1.75;
+        color: #1f2937;
+      }
+      .seo-shell h1 {
+        font-size: 28px;
+        line-height: 1.35;
+        margin: 0 0 16px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .seo-shell h2 {
+        font-size: 18px;
+        margin: 28px 0 8px;
+        font-weight: 700;
+      }
+      .seo-shell p,
+      .seo-shell li {
+        font-size: 15px;
+        color: #4b5563;
+        margin: 8px 0;
+      }
+      .seo-shell ul,
+      .seo-shell ol {
+        padding-left: 22px;
+      }
+      .seo-shell a {
+        color: #4f46e5;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(79, 70, 229, 0.35);
+      }
+      .seo-shell .seo-shell__note {
+        font-size: 13px;
+        color: #9ca3af;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="seo-shell">
+        <h1>网盘搜索：一个搜索框，查遍夸克、百度、迅雷的公开资源</h1>
+        <p>
+          云盘搜把散落在各家网盘的公开分享链接汇到一处。你不用先猜「这个资源在哪个
+          盘」，直接输入关键词就行：结果里会标出盘型和分享链接，点开即跳到对应的
+          网盘官方页面，复制链接或扫码就能保存。
+        </p>
+
+        <h2>可以搜什么</h2>
+        <ul>
+          <li>影视剧集与纪录片（含合集、系列片）</li>
+          <li>课程、考试资料与课件讲义</li>
+          <li>电子书、有声书与漫画</li>
+          <li>软件安装包、设计素材与模板</li>
+          <li>办公文档、表格范本与行业报告</li>
+        </ul>
+
+        <h2>怎么用</h2>
+        <ol>
+          <li>在搜索框输入关键词，越具体越准（片名 + 年份、课程名 + 讲师）</li>
+          <li>按盘型筛选结果，先看「疑似失效」角标，避开已经打不开的链接</li>
+          <li>点「获取」拿到新鲜分享链接，再跳转到网盘保存到自己的账号</li>
+        </ol>
+
+        <h2>支持哪些网盘</h2>
+        <p>
+          夸克网盘、百度网盘、迅雷云盘、UC 网盘、移动云盘、阿里云盘、115、天翼云盘、
+          123 网盘，以及磁力链接。
+        </p>
+
+        <h2>先知道这几件事</h2>
+        <p>
+          搜索对所有人开放，不用登录；只有点「获取」要保存到网盘时才需要登录一次。
+          所有链接都来自网盘的公开分享，可能被分享者或平台删除，看到「疑似失效」就换
+          一条。本站不存储、不上传、不分发任何文件。
+        </p>
+        <p class="seo-shell__note">
+          延伸阅读：<a href="/guide/">网盘搜索使用指南</a>
+        </p>
+      </div>
+    </div>
+    <noscript>
+      云盘搜需要 JavaScript 才能提供搜索功能，请开启后刷新页面。
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

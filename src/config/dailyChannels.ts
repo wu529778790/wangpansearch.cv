@@ -19,7 +19,7 @@ export interface DailyChannelMeta {
 
 /** 唯一名片：站点自身（所有来源共用） */
 export const DAILY_FALLBACK_META: DailyChannelMeta = {
-  name: "PanHub 资源库",
+  name: "资源库",
   tone: "#0f766e",
   avatar: "./icons/logo.svg",
 };

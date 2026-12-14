@@ -1,0 +1,38 @@
+/**
+ * 品牌覆盖层（云盘搜）
+ *
+ * 目的：新域名不能和 PanHub（panhub.shenzjd.com）长得一模一样——同版式 + 同主色
+ * 是「镜像站」最直观的信号，用户也容易以为是同一个站换个域名。
+ *
+ * 做法：只覆盖 CSS 变量，不动任何组件的样式结构。这样上游组件的 bug 修复仍能
+ * 原样同步过来，视觉上却已经是另一套配色（靛蓝 + 天蓝，替代原来的青绿 + 琥珀）。
+ *
+ * 引入顺序：必须在 global.css 与 dark-mode.css 之后（见 src/main.ts），否则被覆盖。
+ * 深色模式要单独再写一遍：`.dark` 是类选择器，优先级高于 `:root`。
+ */
+
+:root {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --secondary: #0ea5e9;
+
+  --primary-glow: rgba(79, 70, 229, 0.28);
+  --accent-glow: rgba(14, 165, 233, 0.28);
+
+  --bg-hover: rgba(79, 70, 229, 0.05);
+  --bg-active: rgba(79, 70, 229, 0.1);
+  --bg-body: radial-gradient(circle at 12% -10%, #e6ecff 0%, transparent 42%),
+    radial-gradient(circle at 90% 8%, #e0f2fe 0%, transparent 38%), #f7f8fd;
+}
+
+.dark {
+  --primary: #818cf8;
+  --primary-dark: #6366f1;
+  --secondary: #38bdf8;
+
+  --primary-glow: rgba(129, 140, 248, 0.32);
+  --accent-glow: rgba(56, 189, 248, 0.28);
+
+  --bg-body: radial-gradient(ellipse at 10% 0%, rgba(79, 70, 229, 0.14) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 10%, rgba(14, 165, 233, 0.1) 0%, transparent 45%), #0b1020;
+}
