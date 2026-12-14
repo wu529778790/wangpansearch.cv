@@ -48,6 +48,10 @@
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
 
   --primary-glow: rgba(15, 118, 110, 0.3);
+  /* 主色透明层（描边 / 淡底 / 阴影）：组件不再写死 rgba()，换主题只改这一处 */
+  --primary-soft: rgba(15, 118, 110, 0.08);
+  --primary-soft-hover: rgba(15, 118, 110, 0.15);
+  --primary-border: rgba(15, 118, 110, 0.3);
   --warning-glow: rgba(245, 158, 11, 0.3);
   --success-glow: rgba(16, 185, 129, 0.3);
   --danger-glow: rgba(239, 68, 68, 0.3);

@@ -27,6 +27,37 @@
   --bg-active: rgba(79, 70, 229, 0.1);
   --bg-body: radial-gradient(circle at 12% -10%, #e6ecff 0%, transparent 42%),
     radial-gradient(circle at 90% 8%, #e0f2fe 0%, transparent 38%), #f7f8fd;
+
+  /* ===== 主色透明层 =====
+     组件里原先散着 rgba(15, 118, 110, …)（旧品牌的青绿）写死在描边/淡底/阴影里，
+     只换 --primary 换不掉它们，会得到「靛蓝文字 + 青绿描边」的混搭。统一收到
+     三个变量上，组件一律引用，深色模式再各给一套。 */
+  --primary-soft: rgba(79, 70, 229, 0.08); /* 淡底：按钮/标签的常态背景 */
+  --primary-soft-hover: rgba(79, 70, 229, 0.15); /* 淡底加强：hover / 激活 */
+  --primary-border: rgba(79, 70, 229, 0.3); /* 描边：弱强调按钮 */
+
+  /* ===== surface 层 =====
+     上游默认是暖米色纸感（#fffdf8 卡片 + #f7f3ea 内层 + 米黄描边），本品牌是
+     冷白 + 靛蓝。只换主色不换 surface，就会出现「冷蓝页面底上贴奶黄纸」的错位；
+     米黄描边在冷白底上也几乎不可见（实测 #e5dfd0 on #fff 仅 1.31:1）。 */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f4f6fb;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --bg-glass-strong: rgba(255, 255, 255, 0.96);
+  --bg-surface: rgba(255, 255, 255, 0.72);
+  --bg-surface-elevated: rgba(244, 246, 251, 0.7);
+  --bg-surface-subtle: rgba(244, 246, 251, 0.5);
+  --bg-input: rgba(255, 255, 255, 0.7);
+  --bg-btn: rgba(255, 255, 255, 0.6);
+  --bg-btn-hover: rgba(255, 255, 255, 0.9);
+  --bg-skeleton: #eef0f6;
+
+  --border-light: #e6e9f2;
+  --border-medium: #d5dae8;
+
+  /* 三级文字：上游 #9ca3af 在卡片底上只有 2.5:1，而它承载的是 12-13px 的
+     「N 个资源」「今天新增 N 条」和整行页脚——压深到 #6b7280（≈4.9:1）才达 AA */
+  --text-tertiary: #6b7280;
 }
 
 .dark {
@@ -41,4 +72,30 @@
 
   --bg-body: radial-gradient(ellipse at 10% 0%, rgba(79, 70, 229, 0.14) 0%, transparent 50%),
     radial-gradient(ellipse at 90% 10%, rgba(14, 165, 233, 0.1) 0%, transparent 45%), #0b1020;
+
+  /* 深色的主色透明层：0.05/0.1 的靛蓝叠在 #0b1020 上等于没有，抬到 0.1/0.18 */
+  --primary-soft: rgba(129, 140, 248, 0.1);
+  --primary-soft-hover: rgba(129, 140, 248, 0.18);
+  --primary-border: rgba(129, 140, 248, 0.35);
+
+  --bg-hover: rgba(129, 140, 248, 0.08);
+  --bg-active: rgba(129, 140, 248, 0.16);
+
+  /* surface：卡片比页面底（#0b1020）亮一档，层次靠明度拉开而不是靠描边；
+     色相统一往蓝紫偏，避免上游的冷灰蓝在靛蓝品牌下显脏 */
+  --bg-primary: #141b2b;
+  --bg-secondary: #1b2333;
+  --bg-glass: rgba(20, 27, 43, 0.86);
+  --bg-glass-strong: rgba(20, 27, 43, 0.96);
+  --bg-surface: rgba(27, 35, 51, 0.7);
+  --bg-surface-elevated: rgba(27, 35, 51, 0.55);
+  --bg-surface-subtle: rgba(27, 35, 51, 0.4);
+  --bg-input: rgba(27, 35, 51, 0.6);
+  --bg-skeleton: #1b2333;
+
+  --border-light: #252f45;
+  --border-medium: #33405c;
+
+  /* 深色下 #7d8794 在 #141b2b 上约 4.9:1，够用，直接沿用上游即可 */
+  --text-tertiary: #8891a3;
 }
