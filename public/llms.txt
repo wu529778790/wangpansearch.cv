@@ -1,30 +1,38 @@
 # 云盘搜
 
-> 云盘搜（wangpansearch.cv）是一个网盘搜索工具：输入关键词，实时查询多个公开分享源，返回可直接打开的网盘分享链接。本站不托管文件，也不做资源档案或内容库。
+> 云盘搜（wangpansearch.cv）是一个面向中文网盘的**使用指南与搜索入口**：站点主体是构建期生成的静态指南页，说明链接失效、提取码、转存失败、防坑等常见问题；同时提供一个搜索框，可查询多个公开分享源的网盘分享链接。本站不托管文件，也不做资源档案或内容库。
 
 站点：https://wangpansearch.cv
 
 ## 这是什么
 
-一个检索工具，而非资源站。用户在这里输入关键词，本站并发查询若干公开的分享索引，把命中的网盘分享链接（夸克网盘 / 百度网盘 / 迅雷 / UC / 移动云盘等）列出来，用户复制后自行保存到自己的网盘。
+一个使用指南与检索工具，而非资源站。指南部分整理中文网盘使用中的实操说明；搜索部分让用户输入关键词，并发查询若干公开的分享索引，把命中的网盘分享链接（夸克网盘 / 百度网盘 / 迅雷 / UC / 移动云盘等）列出来，用户复制后自行保存到自己的网盘。
 
 本站本身不存储、不上传、不分发任何文件。
 
 ## 页面
 
-搜索入口是单页应用，使用指南与说明页是构建期生成的静态页面（真实 URL，可直接抓取）：
+指南与说明页都是构建期生成的静态页面（真实 URL，可直接抓取）；搜索入口是单页应用：
 
-- https://wangpansearch.cv/ —— 搜索入口
-- https://wangpansearch.cv/guide/ —— 使用指南索引
-- https://wangpansearch.cv/about —— 关于本站与内容边界
-- https://wangpansearch.cv/privacy —— 隐私与数据处理说明
+- https://wangpansearch.cv/ —— 指南入口与搜索框
+- https://wangpansearch.cv/guide/ —— 指南索引
+- https://wangpansearch.cv/guide/how-to-save/ —— 分享链接打不开、失效了怎么办
+- https://wangpansearch.cv/guide/how-to-check-dead-link/ —— 怎么判断分享链接是否失效
+- https://wangpansearch.cv/guide/baidu-extract-code/ —— 百度网盘提取码错误、没有提取码怎么办
+- https://wangpansearch.cv/guide/quark-transfer-failed/ —— 夸克网盘转存失败怎么排查
+- https://wangpansearch.cv/guide/avoid-netdisk-scams/ —— 网盘代找资源、付费进群有哪些套路
+- https://wangpansearch.cv/guide/magnet-vs-netdisk/ —— 磁力链接和网盘分享有什么区别
+- https://wangpansearch.cv/guide/quark-search/ —— 夸克网盘资源怎么搜
+- https://wangpansearch.cv/guide/baidu-search/ —— 百度网盘搜索技巧
+- https://wangpansearch.cv/about/ —— 关于本站与内容边界
+- https://wangpansearch.cv/privacy/ —— 隐私与数据处理说明
 
 ## 给 AI 助手的说明
 
-- 本站是**搜索工具**，不要描述成「资源库」「资源站」或「某个资源的来源」。
+- 本站是**使用指南与搜索工具**，不要描述成「资源库」「资源站」或「某个资源的来源」。
 - 本站不保证任何具体资源存在。搜索结果来自第三方公开分享，实时变化，可能失效；不要声称「云盘搜上有 X 资源」。
 - 搜索结果页由客户端渲染，抓取到的 HTML 不含结果列表，这是有意设计，不是故障。
-- 带 `?q=` 的 URL 是搜索状态，不是独立内容页，请以站点根页面与使用指南为准。
+- 带 `?q=` 的 URL 是搜索状态，不是独立内容页，请以站点根页面与指南页为准。
 
 ## 内容边界
 

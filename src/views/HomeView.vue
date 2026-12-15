@@ -1,9 +1,9 @@
 <template>
   <div class="home">
     <!-- 品牌区：居中一行「logo + 站名」，下面一句描述，无卡片、无渐变底。
-         搜索站的首屏只需要回答"这是谁、干什么"，剩下的交给下面的搜索框。
-         H1 用「品牌 + 核心词」：既让用户看清站名，也把「网盘搜索」这个核心词
-         放在权重最高的标题里（静态首屏里也有一份同义 H1，见 index.html）。 -->
+         首页定位是「网盘使用指南与问题排查 + 搜索入口」，不与主站争「网盘搜索」
+         大词（主站 panhub.shenzjd.com 已占住类目词）：H1 用指南定位，搜索框
+         保留在首屏承接转化。静态首屏里的 H1 语义一致（见 index.html）。 -->
     <header class="hero">
       <div class="hero-lockup">
         <img
@@ -14,11 +14,11 @@
           height="48"
           fetchpriority="high"
           aria-hidden="true" />
-        <h1 class="hero-brand">{{ SITE.name }} 网盘搜索</h1>
+        <h1 class="hero-brand">{{ SITE.name }} · 网盘使用指南</h1>
       </div>
       <!-- 注意 span 之间不能换行：Vue 会吃掉元素之间仅含空白的换行文本节点，
            分隔符会跟前后文字黏在一起；间距一律由 .hero-tagline__sep 的 margin 给 -->
-      <p class="hero-tagline"><span>夸克、百度、迅雷、UC、移动等网盘的公开资源</span><span class="hero-tagline__sep" aria-hidden="true">·</span><span class="hero-tagline__platforms">一个搜索框同时查，</span><span>搜到即跳转保存</span></p>
+      <p class="hero-tagline"><span>链接失效、提取码错误、转存失败</span><span class="hero-tagline__sep" aria-hidden="true">·</span><span>先看排查说明，</span><span>再搜需要的资源</span></p>
     </header>
 
     <SearchBox

@@ -368,8 +368,8 @@ const guidePages = pages
   .filter((page) => page.slug.startsWith("guide/"))
   .sort((a, b) => a.slug.localeCompare(b.slug, "zh"));
 
-const guideBody = `<h1>网盘搜索使用指南</h1>
-<p class="lead">从「怎么选关键词」到「链接失效怎么办」，这里是我们维护的几篇实操说明。全部内容都可以直接照做，不需要注册。</p>
+const guideBody = `<h1>网盘使用指南与问题排查</h1>
+<p class="lead">从「链接失效怎么办」到「转存失败怎么排查」，这里是我们维护的实操说明。每条都可以直接照做，不需要注册。</p>
 <ul class="cards">
 ${guidePages
   .map(
@@ -384,9 +384,9 @@ ${guidePages
 writePage(
   "guide",
   layout({
-    title: `网盘搜索使用指南 · ${site.name}`,
+    title: `网盘使用指南与问题排查 · ${site.name}`,
     description:
-      "云盘搜使用指南：关键词怎么选、结果怎么筛、分享链接失效了怎么办，一次讲清楚。",
+      "云盘搜使用指南：判断分享链接是否失效、排查百度网盘提取码错误、解决夸克网盘转存失败，以及网盘防坑与磁力链接科普。",
     canonical: abs("guide"),
     body: guideBody,
     jsonLd: [

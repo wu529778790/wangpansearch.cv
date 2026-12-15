@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "云盘搜 · 网盘搜索（静态前台，后端复用 PanHub 主站 API）",
+  "description": "云盘搜 · 网盘使用指南与搜索入口（静态前台，后端复用 PanHub 主站 API）",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/build-seo.mjs",

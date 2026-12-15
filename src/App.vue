@@ -69,7 +69,7 @@
         <span class="footer-copy">© {{ year }} {{ SITE_NAME }}</span>
       </nav>
       <p class="site-footer__note">
-        本站只做搜索，不存储、不上传任何文件；所有链接均来自网盘的公开分享。
+        本站只做指南与搜索，不存储、不上传任何文件；所有链接均来自网盘的公开分享。
       </p>
     </footer>
 

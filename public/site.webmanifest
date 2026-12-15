@@ -1,7 +1,7 @@
 {
-  "name": "云盘搜 · 网盘搜索",
+  "name": "云盘搜 · 网盘使用指南",
   "short_name": "云盘搜",
-  "description": "一个搜索框同时查夸克、百度、迅雷、UC、移动等网盘的公开资源，找到即可复制分享链接保存。",
+  "description": "网盘使用指南与问题排查：链接失效、提取码、转存失败、防坑说明，以及公开分享链接搜索。",
   "lang": "zh-CN",
   "background_color": "#f7f8fd",
   "theme_color": "#4f46e5",
