@@ -7,23 +7,12 @@
       <div class="blob blob-3"></div>
     </div>
 
-    <!--
-      顶栏整体去掉：未登录时页面顶部不再有任何按钮，避免一个孤零零的「登录」
-      贴在右上角显得突兀。登录不是入口级功能——点「获取」转存时才需要，
-      useTransfer 会直接吊起 wx-auth 弹窗，登录成功后自动重试本次获取。
-      只有已经登录的用户才在右上角看到一个浮动头像（可进设置/退出），
-      fixed 定位不占布局高度，所以未登录时页面顶部是干净的。
-    -->
-    <user-avatar
-      v-if="isVerified"
-      offset="0.9rem 1rem"
-      size="2.2rem"></user-avatar>
+    <!-- 顶栏与登录入口整体不保留：本站只走匿名访问链路，页面顶部不再放任何账号相关元素 -->
 
     <!-- 公告条 -->
     <div
       v-if="announcementVisible"
       class="announce-bar"
-      :class="{ 'announce-bar--auth': isVerified }"
       role="status">
       <span class="announce-bar__icon" aria-hidden="true">📢</span>
       <div
@@ -98,7 +87,6 @@ import { useAnnouncement } from "./composables/useAnnouncement";
 import { useToast } from "./composables/useToast";
 import { useDarkMode } from "./composables/useDarkMode";
 import { SITE_NAME } from "./config/site";
-import { isVerified } from "./api/auth";
 
 const year = new Date().getFullYear();
 
@@ -251,8 +239,7 @@ onBeforeUnmount(() => {
 .announce-bar {
   /* 一条居中的胶囊提示，不做整行色带：
      整行渐变会让页面顶部像被切了一刀，和下面的卡片式内容也不搭。
-     宽度只让出左右各 16px——原先固定留 120px 给右上角头像，可未登录时
-     根本没有头像，390px 视口下可视区被压到 171px，公告只能看到半句话。 */
+     宽度只让出左右各 16px，390px 视口下也能留出足够可视区。 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -270,10 +257,6 @@ onBeforeUnmount(() => {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.5;
-}
-/* 已登录时右上角才有浮动头像（fixed，约 2.2rem 宽 + 1rem 边距），这一档才需要让位 */
-.announce-bar--auth {
-  max-width: min(calc(100vw - 104px), 720px);
 }
 .announce-bar__viewport {
   flex: 0 1 auto;

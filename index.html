@@ -98,17 +98,11 @@
     </script>
 
     <!--
-      顶栏不再用 site-navbar：品牌在首页 hero 区（logo + 站名），菜单在页脚，
-      搜索站首屏越干净越好，所以顶栏只留右上角的 <user-avatar>（登录/头像）。
-    -->
-
-    <!--
-      wx-auth 公共登录组件（全局单例 window.WxAuth）+ 头像 Web Component。
-      顶栏只挂 <user-avatar>：品牌在首页 hero 区，菜单在页脚，顶栏不再放导航。
+      本站不提供登录，只走匿名访问链路：加载 wx-auth-sdk（全局单例 window.WxAuth）
+      仅用于预签/获取匿名票据，不加载头像等账号组件。
       CDN 容灾：unpkg 主源、jsdelivr 备源，单个源限时 6s，失败/超时立即切下一个
       ——unpkg TCP 黑洞时 onerror/onload 都不触发，必须靠 setTimeout 兜底。
-      SDK 两个源全挂时头像照常尝试加载（登录挂了，页面骨架不能挂）；WxAuth 的
-      init 由应用内 initAuth 负责（带认证回调）。
+      SDK 两个源全挂时页面骨架照常渲染；WxAuth 的 init 由应用内 initAnonSdk 负责。
     -->
     <script>
       (function () {
@@ -116,21 +110,14 @@
           "https://unpkg.com/wx-auth-sdk@^1.2.44/dist/wx-auth.umd.js",
           "https://cdn.jsdelivr.net/npm/wx-auth-sdk@1/dist/wx-auth.umd.js",
         ];
-        var AVATAR_URL =
-          "https://unpkg.com/@wu529778790/user-avatar@latest/dist/user-avatar.wc.js";
         var PER_ATTEMPT_TIMEOUT_MS = 6000;
-        function loadAvatar() {
-          var s = document.createElement("script");
-          s.src = AVATAR_URL;
-          document.head.appendChild(s);
-        }
         function tryCdn(i) {
-          if (window.WxAuth) return loadAvatar();
+          if (window.WxAuth) return;
           if (i >= SDK_URLS.length) {
             console.warn(
-              "[wx-auth] 所有 CDN 均加载失败，认证与头像登录不可用，页面其余功能不受影响"
+              "[wx-auth] 所有 CDN 均加载失败，匿名票据不可用，搜索与获取暂不可用"
             );
-            return loadAvatar();
+            return;
           }
           var s = document.createElement("script");
           s.src = SDK_URLS[i];
@@ -255,7 +242,7 @@
 
         <h2>先知道这几件事</h2>
         <p>
-          搜索对所有人开放，不用登录；只有点「获取」要保存到网盘时才需要登录一次。
+          本站不需要登录，搜索和「获取」都走匿名访问；保存资源时登录的是对应网盘的官方账号。
           所有链接都来自网盘的公开分享，可能被分享者或平台删除，看到「疑似失效」就换
           一条。本站不存储、不上传、不分发任何文件。
         </p>

@@ -138,21 +138,10 @@ export function useTransferDialog() {
 }
 
 /**
- * 401 时的登录回调（模块级单例）：页面入口（App.vue）注册一次，
- * 任意组件触发的「获取」（ResultGroup 等）共享同一处理器——吊起 wx-auth
- * SDK 登录弹窗并等登录结果，登录成功后自动重试本次获取。
+ * 「获取」动作（匿名访问）：本站不提供登录，所有请求只带匿名票据；
+ * 401 时刷新匿名票据重试一次，仍失败给中性提示。
  */
-let authRequiredHandler: (() => Promise<boolean> | boolean) | null = null;
-
-/**
- * @param onAuthRequired 请求返回 401（未登录）时回调（对齐官方站 2026-09-24：
- *        搜索对访客放开后，登录卡点收敛到「获取」——直接吊起 wx-auth SDK 登录
- *        弹窗，**等同用户手动点登录**；返回 true（登录成功）后本次获取自动重试，
- *        不打断流程）
- */
-export function useTransfer(onAuthRequired?: () => Promise<boolean> | boolean) {
-  // 模块级注册（后注册覆盖前者；ResultGroup 等无参调用不覆盖）
-  if (onAuthRequired) authRequiredHandler = onAuthRequired;
+export function useTransfer() {
 
   function showToast(msg: string) {
     toast.value = msg;
@@ -212,47 +201,47 @@ export function useTransfer(onAuthRequired?: () => Promise<boolean> | boolean) {
       // 一律走后端换链接：有 tid → 服务端按注册表换回原链接再转存；
       // 没有 tid（正版合规源 / 旧缓存数据）→ 把 url 一并交给服务端，
       // 由它统一交付原链接。前端没有任何本地旁路。
-      // 匿名票据（对齐官方站 2026-09-24）：登录用户「获取」时顺手带上，服务端
-      // 验签通过后沉淀 (openid, anonId) 绑定；拿不到不影响主流程
-      const doFetchTransfer = async () => {
+      // 匿名票据（本站只走匿名链路）：服务端验签后按匿名身份计数，
+      // 拿不到票直接给中性提示，不发起无票请求。
+      const doFetchTransfer = async (): Promise<{ code: number; data: any } | null> => {
         const payload: Record<string, unknown> = item.tid
           ? { id: item.tid }
           : { url: item.url, name: item.name };
         const anonTicket = await getAnonTicketSafe().catch(() => null);
-        if (anonTicket) payload.at = anonTicket;
+        if (!anonTicket) return null;
+        payload.at = anonTicket;
         return apiPost<{ code: number; data: any }>("/transfer", payload);
       };
       let shareText = item.url;
-      // 401 自动续跑（访客准入配套）：未登录时**直接吊起 wx-auth SDK 登录弹窗**
-      //（等同用户手动点登录），登录成功后自动重试本次获取——不弹「获取失败」、
-      // 不需要再点一次。
-      let resp: { code: number; data: any };
-      for (let attempt = 0; ; attempt++) {
+      // 401：刷新匿名票据后重试一次，仍失败给中性提示；拿不到匿名票同样中性提示
+      let resp: { code: number; data: any } | null = null;
+      for (let attempt = 0; attempt <= 1; attempt++) {
         try {
-          resp = await doFetchTransfer();
+          const result = await doFetchTransfer();
+          if (!result) {
+            statusMap.value[key] = "idle";
+            failTransferDialog("服务暂时不可用，请稍后重试", "error");
+            return;
+          }
+          resp = result;
           break;
         } catch (e) {
           const unauthorized =
-            (e instanceof ApiError && e.statusCode === 401) ||
-            (e instanceof ApiError && e.data?.code === "UNAUTHORIZED");
-          if (attempt === 0 && unauthorized && authRequiredHandler) {
+            e instanceof ApiError &&
+            (e.statusCode === 401 || e.data?.code === "UNAUTHORIZED");
+          if (unauthorized) {
+            if (attempt === 0) continue;
             statusMap.value[key] = "idle";
-            // 先收起「正在获取」弹窗：它的 z-index 高于 SDK 登录弹窗，
-            // 不收起会把登录二维码盖住（官方站线上实测）
-            closeTransferDialog();
-            const ok = await authRequiredHandler();
-            if (!ok) {
-              // 登录中断/失败：恢复弹窗给提示
-              openTransferDialog(key);
-              failTransferDialog("登录成功后请再点一次「获取」", "error");
-              return;
-            }
-            // 登录成功：恢复「正在获取」并自动重试（仅一次，防死循环）
-            openTransferDialog(key);
-            continue;
+            failTransferDialog("服务暂时不可用，请稍后重试", "error");
+            return;
           }
           throw e;
         }
+      }
+      if (!resp) {
+        statusMap.value[key] = "idle";
+        failTransferDialog("服务暂时不可用，请稍后重试", "error");
+        return;
       }
       // 响应处理（与请求分离：401 重试只重发请求，处理逻辑只跑一次）
       try {
@@ -327,9 +316,8 @@ export function useTransfer(onAuthRequired?: () => Promise<boolean> | boolean) {
           rememberDelivery(key, resp.data, resp.data.share_url);
         }
       } catch (e) {
-        // 401 已在上面的重试循环里处理（吊登录弹窗 + 自动重试），
-        // 走到这里的是登录后仍失败或其他 HTTP 错误（配额/tid 过期等）：
-        // 后端响应里带原链接则兜底。
+        // 401 已在上面的匿名票重试循环里处理，走到这里的是其他 HTTP 错误
+        //（配额/tid 过期等）：后端响应里带原链接则兜底。
         // 两道过滤：必须是 http(s)、且不含 /api/（接口路径不会是资源链接）。
         const raw = e instanceof ApiError ? String(e.data?.url || "") : "";
         const candidate = /^https?:\/\//i.test(raw) && !raw.includes("/api/") ? raw : "";
@@ -340,7 +328,7 @@ export function useTransfer(onAuthRequired?: () => Promise<boolean> | boolean) {
         if (shareText) rememberDelivery(key, e instanceof ApiError ? e.data || {} : {}, shareText);
       }
 
-      // 兜底也没拿到链接（tid 过期/未登录，且直链已被剥离）：不能假装获取成功
+      // 兜底也没拿到链接（tid 过期/接口异常，且直链已被剥离）：不能假装获取成功
       if (!shareText) {
         statusMap.value[key] = "idle";
         failTransferDialog("内容已过期，请重新搜索后再获取");

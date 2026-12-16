@@ -13,7 +13,7 @@
  */
 import { computed, ref } from "vue";
 import { MAX_RESULTS_PER_ROUND } from "../config";
-import { apiUrl, authHeaders } from "../api/client";
+import { apiUrl } from "../api/client";
 import { getAnonTicketSafe } from "../api/auth";
 import type { MergedLinks } from "../types";
 import { countMerged, mergeMergedByType } from "../utils/merge";
@@ -22,8 +22,6 @@ export interface SearchOptions {
   keyword: string;
   /** 类别搜索（空 = 全部网盘） */
   cat?: string;
-  /** 服务端返回 401 时回调（登录态失效，需要重新认证） */
-  onAuthRequired?: () => void;
 }
 
 interface ParsedSSEEvent {
@@ -123,14 +121,10 @@ export function useSearch() {
     initialTotal = 0,
     maxResults?: number
   ): Promise<void> {
-    const { keyword, cat, onAuthRequired } = options;
+    const { keyword, cat } = options;
 
     const params: Record<string, string | number | undefined> = { kw: keyword };
     if (cat) params.cat = cat;
-    // 匿名票据（对齐官方站 2026-09-24 访客准入）：建连前拿到票，走**请求头**
-    // 传给服务端（2026-11-30 起不再拼在 URL 上——票进了 URL 就会被 nginx/CDN
-    // 访问日志抄走）。拿不到 → 不带，服务端对无票访客按策略放行（fail-open）
-    const anonTicket = await getAnonTicketSafe().catch(() => null);
     if (maxResults != null && maxResults > 0) params.maxResults = maxResults;
     // 断点续跑：回传已完成任务索引，服务端只跑未搜过的
     if (completedTaskGidx.size > 0) {
@@ -144,30 +138,54 @@ export function useSearch() {
     let currentMerged: MergedLinks = initialMerged ? { ...initialMerged } : {};
 
     try {
-      const resp = await fetch(apiUrl("/search.stream", params), {
-        signal: controller.signal,
-        // 跨域 + 通配 CORS，必须 omit；认证只靠 Authorization 头
-        credentials: "omit",
-        headers: {
-          accept: "text/event-stream",
-          ...authHeaders(),
-          ...(anonTicket ? { "x-anon-ticket": anonTicket } : {}),
-        },
-      });
-
-      if (resp.status === 401) {
-        onAuthRequired?.();
+      // 匿名票据（服务端票据准入）：建连前取现成的票，走请求头传给服务端。
+      // 拿不到票直接给中性提示；服务端因票无效拒绝时只刷新票据重试一次。
+      let resp: Response | null = null;
+      for (let attempt = 0; attempt <= 1; attempt++) {
+        const anonTicket = await getAnonTicketSafe().catch(() => null);
+        if (!anonTicket) {
+          state.value.error = "服务暂时不可用，请稍后重试";
+          return;
+        }
+        const attemptResp = await fetch(apiUrl("/search.stream", params), {
+          signal: controller.signal,
+          // 跨域 + 通配 CORS，必须 omit，不使用 Cookie
+          credentials: "omit",
+          headers: {
+            accept: "text/event-stream",
+            "x-anon-ticket": anonTicket,
+          },
+        });
+        if (attemptResp.status === 401) {
+          try {
+            await attemptResp.body?.cancel();
+          } catch {}
+          if (attempt === 0) continue;
+          state.value.error = "服务暂时不可用，请稍后重试";
+          return;
+        }
+        if (attemptResp.status === 403) {
+          const bodyText = await attemptResp.text().catch(() => "");
+          const ticketRejected = /anon ticket required|invalid ticket/i.test(bodyText);
+          if (ticketRejected && attempt === 0) continue;
+          state.value.error = "服务暂时不可用，请稍后重试";
+          return;
+        }
+        resp = attemptResp;
+        break;
+      }
+      if (!resp) {
+        state.value.error = "服务暂时不可用，请稍后重试";
         return;
       }
+
       if (resp.status === 429) {
-        // 对齐官方站 2026-11-05 匿名收紧：未登录访客 10 次/60s + 40 次/天
-        //（脚本嫌疑档再对折），登录用户仍是 30 次/60s。文案不区分登录态
-        //（前端拿不到可靠登录信号），统一给「太频繁/额度用完 → 登录后可继续」
-        state.value.error = "搜索太频繁或今日额度已用完，登录后可继续搜索";
+        // 匿名搜索限额：10 次/60s + 40 次/天（脚本嫌疑档更紧），不引导登录
+        state.value.error = "今天搜索额度已用完或操作太频繁，请稍后再试";
         return;
       }
       if (!resp.ok) {
-        state.value.error = `搜索服务暂时不可用（${resp.status}），请稍后重试`;
+        state.value.error = "服务暂时不可用，请稍后重试";
         return;
       }
       if (!resp.body) {
