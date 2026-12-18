@@ -21,7 +21,7 @@ import { ApiError, apiPost } from "../api/client";
 import { getAnonTicketSafe } from "../api/auth";
 import { buildShareText, driverOf } from "../utils/shareText";
 
-export type TransferStatus = "idle" | "loading" | "done" | "dead";
+export type TransferStatus = "idle" | "loading" | "done" | "dead" | "blocked";
 
 /** 模块级单例：跨 ResultGroup 实例共享状态与弹窗 */
 const statusMap = ref<Record<string, TransferStatus>>({});
@@ -45,11 +45,14 @@ type ShareDelivery = {
    * 「口令拿到了、但没点保存到我的网盘」这一步。
    */
   firstUse?: boolean;
+  /** 交付入口来源（2026-12-18）：search=搜索结果经 /api/transfer；daily=首页
+   *  今日更新/精选（我们自己的分享链接，直接复用弹窗）。埋点按它区分两块流量 */
+  source?: string;
 };
 const shareDeliveryCache = ref<Record<string, ShareDelivery>>({});
 
 /** 记录一次交付（url 为空则不记，调用方按「没有码」处理） */
-function rememberDelivery(key: string, data: any, url: string): void {
+function rememberDelivery(key: string, data: any, url: string, source?: string): void {
   const link = String(url || "").trim();
   if (!link) return;
   shareDeliveryCache.value[key] = {
@@ -61,6 +64,7 @@ function rememberDelivery(key: string, data: any, url: string): void {
     driver: String(data?.driver || driverOf(link) || ""),
     // 拉新分层信号：true = 该用户首次在这个盘型上拿到我们的分享
     firstUse: data?.first_use === true,
+    source: String(source || "search"),
   };
 }
 
@@ -85,6 +89,22 @@ let toastTimer: ReturnType<typeof setTimeout> | null = null;
 const busyCount = ref(0);
 const anyBusy = computed(() => busyCount.value > 0);
 
+/**
+ * 当前搜索词上下文（2026-09-24 漏斗闭环）：页面发起搜索时设置一次，
+ * 之后所有「获取」请求与交付埋点都带上 term——后端据此把点击/交付归因到搜索词。
+ * 模块级单例与状态共享同一考虑。
+ */
+let currentSearchTerm = "";
+
+export function setTransferSearchTerm(term: string): void {
+  currentSearchTerm = String(term || "").trim().slice(0, 100);
+}
+
+/** 只读取当前搜索词（2026-10-26：交付动作埋点带上词，便于按词看转化） */
+export function getTransferSearchTerm(): string {
+  return currentSearchTerm;
+}
+
 // —— 内置等待/资源弹窗（components/TransferStatusDialog.vue）——
 // 交互（2026-09-21 改版，PC 转移动端）：点击「获取」即弹「正在获取」；
 // 拿到资源后不再给「复制」主按钮，改为直接摊开资源本身——桌面端出**资源二维码**
@@ -94,6 +114,7 @@ type TransferDialogStatus =
   | "loading"
   | "ready"
   | "dead"
+  | "blocked"
   | "fallback"
   | "limited"
   | "error";
@@ -133,8 +154,46 @@ export function useTransferDialog() {
     dialogStatus,
     dialogDelivery,
     dialogMsg,
+    /** 当前弹窗条目的 key（= tid）：交付动作埋点用它关联「交付完成」日志 */
+    dialogKey,
     closeTransferDialog,
   };
+}
+
+/**
+ * 直接展示一份已经拿到的交付（2026-12-18）。
+ *
+ * 场景：首页「今日更新」/精选条目本身就是我们自己账号的分享链接（自动采集
+ * 流水线转存产出），不需要、也不应该再请求 /api/transfer 去重复转存。但它们
+ * 与搜索交付面对的是同一批用户和同一个目标（把用户带到手机端网盘 App 保存）：
+ * 桌面端需要二维码/相机扫码引导，手机端需要「在 X 中打开」主按钮，复制需要
+ * 官方整段口令（裸链接/自定义格式 App 不识别），保存引导与埋点也要完整。
+ *
+ * 所以这里把调用方给的原始字段塞进与搜索交付完全相同的缓存，弹窗原样复用。
+ */
+export function presentDelivery(input: {
+  key: string;
+  url: string;
+  passcode?: string;
+  name?: string;
+  driver?: string;
+  source?: "daily" | "search";
+}): void {
+  const key = String(input.key || "").trim();
+  const link = String(input.url || "").trim();
+  if (!key || !link) return;
+  const source = input.source || "daily";
+  const data = {
+    share_url: link,
+    passcode: String(input.passcode || ""),
+    name: String(input.name || ""),
+    driver: String(input.driver || ""),
+    source,
+  };
+  shareTextCache.value[key] = buildShareText(data);
+  rememberDelivery(key, data, link, source);
+  statusMap.value[key] = "done";
+  openTransferDialog(key, true);
 }
 
 /**
@@ -183,6 +242,11 @@ export function useTransfer() {
       showToast(deadMsgCache.value[key] || "该资源已失效，无法获取");
       return;
     }
+    // 链接协议下线（2026-12-11）：磁力/电驴/迅雷专用链命中，不交付
+    if (current === "blocked") {
+      showToast(deadMsgCache.value[key] || "该类链接已下线");
+      return;
+    }
     if (current === "loading") return;
     // 全局单点：同一时刻页面只允许一个「获取」在跑
     if (busyCount.value > 0) {
@@ -207,6 +271,9 @@ export function useTransfer() {
         const payload: Record<string, unknown> = item.tid
           ? { id: item.tid }
           : { url: item.url, name: item.name };
+        // 搜索词归因（2026-09-24 漏斗闭环）：有词就带，后端落 funnel_clicks /
+        // transfer_deliveries 用于漏斗分析与 CPS 对账
+        if (currentSearchTerm) payload.term = currentSearchTerm;
         const anonTicket = await getAnonTicketSafe().catch(() => null);
         if (!anonTicket) return null;
         payload.at = anonTicket;
@@ -245,6 +312,20 @@ export function useTransfer() {
       }
       // 响应处理（与请求分离：401 重试只重发请求，处理逻辑只跑一次）
       try {
+        // 链接协议下线（2026-12-11）：磁力/电驴/迅雷专用链，后端明确不交付
+        // （code=1 + blocked）。与 dead 一样禁用重试，但文案说清楚是「已屏蔽」
+        // 而不是「链接失效」。
+        if (resp.code === 1 && resp.data?.blocked) {
+          const msg =
+            typeof resp.data.message === "string" && resp.data.message
+              ? resp.data.message
+              : "该类链接已下线";
+          deadMsgCache.value[key] = msg;
+          statusMap.value[key] = "blocked";
+          failTransferDialog(msg, "blocked");
+          return;
+        }
+
         // ① 确定性失效：链接不可用，弹窗内给原因
         if (resp.code === 1 && resp.data?.dead) {
           const msg =

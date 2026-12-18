@@ -1,11 +1,15 @@
 <template>
-  <!-- 「获取」等待/资源弹窗：样式跟全站 token（亮/暗色自动跟随）。
-       状态与动作全部来自 useTransfer 模块级单例（useTransferDialog），组件无自有业务状态 -->
+  <!-- 「获取」等待/复制弹窗：原 floating-unlock 外部 WC 收编为
+       本项目组件，样式跟全站 token（亮/暗色自动跟随）。状态与动作全部来自
+       useTransfer 模块级单例（useTransferDialog），组件本身无自有业务状态 -->
   <Teleport to="body">
     <div v-if="dialogOpen" class="tsd-mask" @click.self="closeTransferDialog">
       <div
         class="tsd-modal"
-        :class="{ 'tsd-modal--res': showResourcePanel }"
+        :class="{
+          'tsd-modal--res': showResourcePanel,
+          'tsd-modal--desk': showResourcePanel && isDesktop && !!qrUrlText,
+        }"
         role="dialog"
         aria-modal="true"
         aria-label="获取资源">
@@ -26,87 +30,128 @@
           {{ dialogTitle }}
         </h3>
 
-        <!-- 资源面板（对齐官方站 2026-09-21，PC → 移动端）：获取成功后不再给「复制」主按钮，
-             直接把资源本身摊开——桌面端主视觉是**资源二维码**（PC 上复制口令后大概率
-             在电脑上打开保存；扫码转到手机端保存才走移动端结算），地址只做复制、
-             不给外链（点开就落到 PC 网页版，与目的相反）；手机端主视觉是**可直接点开
-             的资源地址**（手机上点开即移动端流量，省掉"复制→切 APP→粘贴"三步），
-             旁边留一个小复制按钮备用。不限盘型：阿里云盘这类未接入转存的同样摊开；
-             磁力只给地址不出码（手机没有应用接得住 magnet:）。 -->
-        <div v-if="showResourcePanel" class="tsd-status tsd-status--res">
-          <!-- 每日代存额度打满时**不出任何说明**（2026-11-18 官方站拍板）：
-               该规则只在内部（服务端日志 / 埋点 kind=daily_budget 等）可见，
+        <!-- 资源面板（2026-09-21 上线，PC → 移动端；2026-12-15 移动端主按钮化；
+             2026-12-18 桌面端体验收紧）：
+             获取成功后不再给「复制」主按钮，直接把资源本身摊开——
+             桌面端主视觉是**资源二维码**（PC 上复制口令后大概率在电脑上打开保存，
+             按 PC 端结算；扫码转到手机端保存才走移动端结算，夸克已实测可扫），
+             地址只做复制、不给外链（点开就落到 PC 网页版，与目的相反）；
+             手机端主视觉是**「在 X 中打开」主按钮**（同一次手势内直接跳我们的分享
+             链接，universal link 唤起 APP，省掉"复制→切 APP→粘贴"三步），下方仍留
+             地址与提取码的复制按钮兜底。
+             2026-12-18：桌面端口令折叠为次级入口（防止桌面上复制口令后在电脑打开），
+             并给「没装 APP」的用户补一条相机/浏览器扫码 → 按提示安装 App 的路；
+             所有用户都保留一句「保存到我的网盘」轻提醒（不再只依赖 first_use）。 -->
+        <div
+          v-if="showResourcePanel"
+          class="tsd-status tsd-status--res"
+          :class="{ 'tsd-status--desk': isDesktop && !!qrUrlText }">
+          <!-- 每日代存额度打满时**不出任何说明**（2026-11-18 用户拍板）：
+               该规则只在内部（服务端日志 / 埋点 kind=daily_budget）可见，
                前端与正常交付同态，用户拿到的就是一份可用链接。
                此前这里挂「今日额度已用完」的琥珀条，等于把内部成本规则写在页面上 -->
-          <!-- 新用户首存引导（对齐官方站 2026-10-26）：first_use=true 表示这是该
-               用户第一次在这个盘型上拿到我们的分享。CPS 收益几乎全由「新用户第一次
-               保存到自己的网盘」贡献（面板实测单次有效 0.12~6.20 元），而新用户最
-               容易卡在「口令拿到了、但没点保存」这一步。老用户不展示，免得刷屏。 -->
-          <div v-if="isFirstUse" class="tsd-newbie">
-            <p class="tsd-newbie-head">第一次用{{ qrAppLabel }}？务必点「保存到我的网盘」</p>
-            <p class="tsd-newbie-step">
-              <span class="tsd-newbie-n">1</span>
-              <span>{{
-                isDesktop && qrUrlText
-                  ? "用手机扫上面的二维码打开分享"
-                  : "点开上面的资源地址（或复制后到 APP 粘贴）"
-              }}</span>
-            </p>
-            <p class="tsd-newbie-step">
-              <span class="tsd-newbie-n">2</span>
-              <span>在分享页点<b>「保存到我的网盘」</b>——存完这份资源就永久在你自己的网盘里了</span>
-            </p>
-          </div>
 
-          <template v-if="isDesktop && qrUrlText">
-            <p class="tsd-sub">打开{{ qrAppLabel }} → 找到「扫一扫」→ 扫码</p>
-            <!-- 没装 APP 的人也必须给一条路：手机相机/浏览器扫码走网页版同样能保存 -->
-            <p class="tsd-sub">没装 APP？用手机相机或浏览器扫，网页版也能保存</p>
+          <!-- 桌面端左栏：扫码主路径（2026-12-18 改两栏布局）。此前标题 + 首存
+               教程 + 240 码 + 三行副文案 + 口令块全竖排，在屏幕高度不高的电脑上
+               超过 88vh 会出纵向滚动条，二维码和保存提示都被截掉。改成左右两栏后
+               默认状态整卡约 420px 高，常规桌面屏幕无需滚动；窄/矮屏仍保留
+               overflow-y:auto 兜底。 -->
+          <div v-if="isDesktop && qrUrlText" class="tsd-res-left">
+            <p class="tsd-sub">打开{{ pasteApp }} → 找到「扫一扫」→ 扫码</p>
 
-            <button v-if="qrImage" class="tsd-qr-btn" type="button" title="点击放大" @click="qrZoomed = true">
+            <button v-if="qrImage" class="tsd-qr-btn" type="button" title="点击放大" @click="zoomQr">
               <img :src="qrImage" :alt="`${qrAppName}资源二维码`" />
             </button>
-            <!-- 出码中 / 出不来：都不阻断，下方资源地址始终可用 -->
+            <!-- 出码中 / 出不来：都不阻断，下方口令始终可用 -->
             <div v-else class="tsd-qr-box">
               <svg v-if="!qrFailed" class="tsd-spin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
               </svg>
-              <span>{{ qrFailed ? "二维码暂时生成不了，直接复制下方资源地址" : "正在生成二维码…" }}</span>
+              <span>{{ qrFailed ? "二维码暂时生成不了，直接点击下方「复制口令」" : "正在生成二维码…" }}</span>
             </div>
 
-            <p v-if="qrImage" class="tsd-qr-zoom-tip">看不清？点击二维码放大</p>
-          </template>
-
-          <div class="tsd-meta">
-            <p v-if="qrName" class="tsd-meta-name">名称：{{ qrName }}</p>
-
-            <div class="tsd-meta-row">
-              <span class="tsd-meta-label">资源地址：</span>
-              <!-- 手机端点开即走（移动端流量）；桌面端不给外链，点开只会落到 PC 网页版 -->
-              <a
-                v-if="!isDesktop"
-                class="tsd-meta-link"
-                :href="qrUrlText"
-                target="_blank"
-                rel="noopener noreferrer">{{ qrUrlText }}</a>
-              <span v-else class="tsd-meta-link">{{ qrUrlText }}</span>
-              <button class="tsd-meta-copy" type="button" @click="copyField(qrUrlText, 'link')">
-                {{ copiedField === "link" ? "已复制" : "复制" }}
-              </button>
-            </div>
-
-            <!-- 提取码：不一定能塞进二维码（139 是 hash 路由、UC 是公开分享），
-                 网盘 APP 没自动填码时用户照着输 -->
-            <div v-if="qrPasscode" class="tsd-meta-row">
-              <span class="tsd-meta-label">提取码：</span>
-              <span class="tsd-meta-code">{{ qrPasscode }}</span>
-              <button class="tsd-meta-copy" type="button" @click="copyField(qrPasscode, 'code')">
-                {{ copiedField === "code" ? "已复制" : "复制" }}
-              </button>
-            </div>
+            <!-- 没装网盘 APP 的新用户也要有路：只说「打开夸克 APP 扫码」等于把这部分
+                 人挡在门外，而拉新佣金恰恰来自还没装 App 的新用户。这里明确引导用
+                 手机相机/浏览器扫码，再按页面提示安装并打开 App 保存（不鼓励落网页版
+                 直接保存）。 -->
+            <p v-if="qrImage" class="tsd-sub tsd-sub--noapp">
+              还没装{{ pasteApp }}？用手机相机或浏览器扫上面的二维码，按提示安装并打开{{ pasteApp }}保存
+            </p>
           </div>
 
-          <p v-if="!isDesktop" class="tsd-sub">点地址直接打开，或复制后到网盘 APP 粘贴</p>
+          <!-- 右栏（桌面）/ 主内容（手机）：首存引导、主按钮、保存提醒、名称与口令 -->
+          <div class="tsd-res-main">
+            <!-- 首存引导（2026-10-26 上线，2026-12-18 改时效紧迫话术）：后端
+                 first_use=true 表示这是该用户第一次在这个盘型上拿到我们的分享。
+                 CPS 收益几乎全由「新用户第一次保存到自己的网盘」贡献（面板实测
+                 单次有效 0.12~6.20 元，差 50 倍），而老用户重复转存只值几毛——
+                 所以这一刻值得单独说清"要保存"。2026-12-18 去掉「第一次用
+                 夸克？」这种没意义的开场，直接讲资源有时效、尽快用 APP 保存。
+                 老用户（first_use=false）不展示完整引导，但仍显示一句轻提醒（见
+                 下方 saveHint）。 -->
+            <div v-if="isFirstUse" class="tsd-newbie">
+              <p class="tsd-newbie-head">资源有时效，请尽快用{{ pasteApp }}保存</p>
+              <p class="tsd-newbie-step">
+                <span class="tsd-newbie-n">1</span>
+                <span>{{ newbieStepOne }}</span>
+              </p>
+              <p class="tsd-newbie-step">
+                <span class="tsd-newbie-n">2</span>
+                <span>打开分享页后立刻点<b>「保存到我的网盘」</b>——存进自己的网盘才永久有效，晚了可能失效</span>
+              </p>
+            </div>
+
+            <!-- 移动端主按钮（2026-12-15）：此前手机用户只看到一行蓝色小字链接，
+                 要自己意识到"这行字能点"才会跳，跳转率没有抓手。这里升级成主按钮——
+                 点击是用户手势，同一次手势内 location.href 直接跳我们的分享链接
+                 （夸克/百度等的 universal link 会唤起 APP），不会被浏览器当弹窗拦。
+                 跳转先埋点 open_app：能算出「拿到资源 → 真的去 APP 打开」的转化率。
+                 桌面端刻意不给外链（点开落到 PC 网页版，与"把人往手机端引"相反）。 -->
+            <button
+              v-if="!isDesktop && qrUrlText"
+              class="tsd-open-app"
+              type="button"
+              @click="openInApp">
+              在{{ qrAppLabel }}中打开
+            </button>
+
+            <!-- 保存轻提醒（2026-12-18）：所有非首存用户都显示——避免上次没保存成功
+                 的人因为 first_use 已变 false 而再也看不到任何「要保存」的提示 -->
+            <p v-if="!isFirstUse && saveHint" class="tsd-save-hint">{{ saveHint }}</p>
+
+            <div class="tsd-meta">
+              <p v-if="qrName" class="tsd-meta-name">名称：{{ qrName }}</p>
+
+              <!-- 口令交付（2026-12-17 夸克先行，2026-12-18 全盘型统一）：复制只给
+                   官方整段口令（含链接与提取码），不再展示/复制裸链接与单独提取码。
+                   桌面端折叠为次级入口：「复制口令」在电脑上极易被直接粘进 PC 客户端/
+                   浏览器打开（落 PC 结算），所以桌面主路径只留上面的扫码；手机端
+                   仍是主按钮与口令并重。 -->
+              <details v-if="isDesktop" class="tsd-kouling tsd-kouling--folded">
+                <summary class="tsd-kouling-summary">手机不在身边？复制口令到手机{{ pasteApp }}打开</summary>
+                <div class="tsd-kouling-head">
+                  <span class="tsd-kouling-label">{{ koulingLabel }}</span>
+                  <button class="tsd-kouling-copy" type="button" @click="copyKouling">
+                    {{ copiedKouling ? "已复制口令" : "复制口令" }}
+                  </button>
+                </div>
+                <p class="tsd-kouling-text">{{ shareText }}</p>
+              </details>
+              <div v-else class="tsd-kouling">
+                <div class="tsd-kouling-head">
+                  <span class="tsd-kouling-label">{{ koulingLabel }}</span>
+                  <button class="tsd-kouling-copy" type="button" @click="copyKouling">
+                    {{ copiedKouling ? "已复制口令" : "复制口令" }}
+                  </button>
+                </div>
+                <p class="tsd-kouling-text">{{ shareText }}</p>
+              </div>
+            </div>
+
+            <p v-if="!isDesktop && qrUrlText" class="tsd-sub">
+              按钮打不开就点「复制口令」，打开{{ pasteApp }}粘贴
+            </p>
+          </div>
         </div>
 
         <!-- 其余状态：正在获取 / 每日限流 / 失效失败（获取成功的资源面板见上） -->
@@ -117,7 +162,7 @@
               <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
             </svg>
             <p class="tsd-status-title">正在努力获取</p>
-            <p class="tsd-sub">当前资源较大，转存需要一些时间，请稍候片刻…</p>
+            <p class="tsd-sub">当前资源较大，获取需要一些时间，请稍候片刻…</p>
           </div>
 
           <!-- 每日限流：当日该盘型达上限，只停该盘型，其他网盘照常可用 -->
@@ -126,20 +171,25 @@
             <p class="tsd-sub">每个网盘每天都有一定的获取上限，换个网盘试试吧</p>
           </div>
 
-          <!-- 失效 / 失败：给出原因 -->
+          <!-- 失效 / 失败 / 链接协议下线：给出原因 -->
           <div v-else class="tsd-status">
             <p class="tsd-status-title tsd-status-title--fail">{{ dialogMsg || "获取失败，请稍后再试" }}</p>
             <p class="tsd-sub" v-if="dialogStatus === 'dead'">该资源已失效</p>
+            <p class="tsd-sub" v-if="dialogStatus === 'blocked'">本站不再提供该类链接的获取</p>
           </div>
         </template>
 
       </div>
 
       <!-- 全屏放大：PC 上用户拿手机扫屏幕上的码，码越大越容易识别
-           （屏幕缩放、距离都会影响）；点空白处关闭 -->
+           （屏幕缩放、距离都会影响）；点空白处关闭。
+           2026-12-18：扫码后用户视线转到手机上，最关键的第 2 步（点保存）必须
+           在放大层里直接写出来，不能只留在被遮罩盖住的弹窗里。 -->
       <div v-if="qrZoomed && qrImage" class="tsd-zoom" @click="qrZoomed = false">
         <img :src="qrImage" :alt="`${qrAppName}资源二维码`" />
-        <p class="tsd-zoom-tip">用{{ qrAppLabel }}扫一扫，保存到手机网盘</p>
+        <p class="tsd-zoom-tip">用{{ pasteApp }}扫一扫</p>
+        <p class="tsd-zoom-sub">资源有时效，打开分享页后立刻点「保存到我的网盘」</p>
+        <p class="tsd-zoom-sub">还没装{{ pasteApp }}？用手机相机扫，按提示安装后保存</p>
       </div>
     </div>
   </Teleport>
@@ -147,22 +197,59 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { appNameOf, buildShareQrUrl } from "../utils/shareText";
+import { API_BASE } from "../config";
+import { appNameOf, buildShareQrUrl, buildShareText } from "../utils/shareText";
 import { renderQrDataUrl } from "../utils/qrcodeImage";
-import { useTransferDialog } from "../composables/useTransfer";
+import { getTransferSearchTerm, useTransferDialog } from "../composables/useTransfer";
 
 const {
   dialogOpen,
   dialogStatus,
   dialogDelivery,
   dialogMsg,
+  dialogKey,
   closeTransferDialog,
 } = useTransferDialog();
 
-// —— 资源二维码 ——
-// 只在桌面端展示：手机用户自己扫自己屏幕没有意义，走「点开地址/复制」。
-// 用 pointer/hover 能力判断而非 UA 或屏宽——触屏笔记本会被正确判成桌面端
-// （用户手边也有手机），手机/平板一律走点开/复制视图。
+/**
+ * 交付动作埋点（2026-10-26）。
+ *
+ * 为什么需要：CPS 收益几乎全由「新用户第一次保存到自己网盘」贡献，而漏斗在
+ * 「拿到口令」之后就断了——一天 974 次获取点击 vs 面板 14 次有效，中间 96%
+ * 丢在哪一步无法回答（见主站 server/api/track.post.ts 头注释）。
+ *
+ * 用 fetch + keepalive 而不是 sendBeacon：需要自定义 JSON，同时保证用户点完
+ * 就切 APP / 关页面时请求仍发出。埋点失败一律静默。
+ * 本站不提供登录：credentials: "omit"，与其余接口一致。
+ */
+function trackStage(stage: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    void fetch(`${API_BASE}/track`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        stage,
+        tid: dialogKey.value,
+        driver: dialogDelivery.value?.driver || "",
+        term: getTransferSearchTerm(),
+        firstUse: dialogDelivery.value?.firstUse === true,
+        // 交付来源（2026-12-18）：search=搜索结果经 /api/transfer；daily=首页
+        // 今日更新/精选直接复用弹窗。落库后在后台可按来源拆分观察
+        source: dialogDelivery.value?.source || "search",
+      }),
+      keepalive: true,
+      credentials: "omit",
+    }).catch(() => {});
+  } catch {
+    /* 埋点永不打扰用户 */
+  }
+}
+
+// —— 资源二维码（2026-09-21）——
+// 只在桌面端展示：手机用户自己扫自己屏幕没有意义，走原来的「复制口令 → 打开
+// APP 自动识别」。用 pointer/hover 能力判断而非 UA 或屏宽——触屏笔记本会被
+// 正确判成桌面端（用户手边也有手机），手机/平板一律走复制视图。
 const isDesktop = ref(false);
 onMounted(() => {
   isDesktop.value = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -175,8 +262,9 @@ const qrUrlText = computed(() => {
 });
 
 /** 交付成功（含转存失败退原链接的兜底态）→ 摊开资源本身，不再给「复制」主按钮。
- *  不限盘型（阿里云盘这类未接入转存的同样摊开，行为一致），两端主视觉不同——
- *  桌面端是二维码（手机扫），手机端是可直接点开的资源地址。 */
+ *  **不限盘型**（阿里云盘这类未接入转存的同样摊开，行为一致），
+ *  两端主视觉不同——桌面端是二维码（手机扫），手机端是可直接点开的资源地址
+ *  （手机上点开就是移动端流量，省掉"复制→切 APP→粘贴"三步）。 */
 const showResourcePanel = computed(
   () =>
     (dialogStatus.value === "ready" || dialogStatus.value === "fallback") &&
@@ -190,13 +278,63 @@ const qrAppLabel = computed(() =>
   qrAppName.value === "对应网盘" ? "网盘 APP" : qrAppName.value
 );
 const qrName = computed(() => dialogDelivery.value?.name || "");
-/** 新用户首存引导（对齐官方站 2026-10-26）：只对「该盘型首次拿到我们的分享」展示 */
+/** 口令块标题：按链接域名认盘型（夸克口令 / 百度网盘口令 / …），认不出用「资源口令」 */
+const koulingLabel = computed(() =>
+  qrAppName.value === "对应网盘" ? "资源口令" : `${qrAppName.value}口令`
+);
+/** 话术里的 APP 称呼（带 APP 后缀）：夸克 APP / 百度网盘 APP / 网盘 APP */
+const pasteApp = computed(() =>
+  qrAppName.value === "对应网盘" ? "网盘 APP" : `${qrAppName.value} APP`
+);
+/** 官方整段口令（2026-12-17 夸克先行，2026-12-18 全盘型统一）：按盘型拼各 APP
+ *  剪贴板可识别格式（buildShareText），含资源名 + 链接 + 提取码 */
+const shareText = computed(() => {
+  const d = dialogDelivery.value;
+  if (!d) return "";
+  return buildShareText({ share_url: d.url, passcode: d.passcode, name: d.name });
+});
+/** 新用户首存引导（2026-10-26）：只对「该盘型首次拿到我们的分享」的用户展示 */
 const isFirstUse = computed(
   () => dialogStatus.value === "ready" && dialogDelivery.value?.firstUse === true
 );
-/** 提取码：不一定能塞进二维码（139 是 hash 路由、UC 是公开分享），所以单独
- *  展示 + 可复制——网盘 APP 没自动填码时用户有兜底 */
-const qrPasscode = computed(() => dialogDelivery.value?.passcode || "");
+
+/** 首存引导第一步的话术（2026-12-15）：跟着端型走——桌面端是扫码，手机端是主按钮；
+ *  磁力这类没有可跳转链接（qrUrlText 为空）时退回「复制口令」。
+ *  2026-12-17 夸克先行、2026-12-18 全盘型统一「APP 扫码 / 复制口令」；同日改成
+ *  紧迫语气（"马上"），配合资源有时效的提醒催用户尽快保存。 */
+const newbieStepOne = computed(() => {
+  if (isDesktop.value && qrUrlText.value) return `马上用${pasteApp.value}扫上面的二维码打开分享`;
+  if (!qrUrlText.value) return `马上复制下面的口令，打开${pasteApp.value}粘贴打开`;
+  return `马上点下面的「在${qrAppLabel.value}中打开」按钮（或复制口令，打开${pasteApp.value}粘贴）`;
+});
+
+/** 保存轻提醒（2026-12-18）：非首存用户也显示一句——扫码/跳转之后用户注意力
+ *  在手机 App 里，最容易漏掉的就是「保存到我的网盘」这一步；first_use 一旦变
+ *  false 就再也不露引导，上次没保存成功的人反而最需要被提醒。
+ *  统一带上「资源有时效」，与首存引导同一催促口径。 */
+const saveHint = computed(() => {
+  if (isDesktop.value && qrUrlText.value) return "资源有时效，扫码打开后尽快在手机上点「保存到我的网盘」";
+  return "资源有时效，打开分享页后尽快点「保存到我的网盘」";
+});
+
+/** 交付面板展示：每个条目只报一次（重开弹窗不重复计，否则漏斗分母虚高） */
+let lastShownKey = "";
+watch(
+  () => (showResourcePanel.value ? dialogKey.value : ""),
+  (key) => {
+    if (!key || key === lastShownKey) return;
+    lastShownKey = key;
+    trackStage("delivery_shown");
+  }
+);
+/** 新用户首存引导曝光：CPS 最相关的一段曝光，单独计数才能算「引导 → 有效」 */
+watch(
+  isFirstUse,
+  (v) => {
+    if (v) trackStage("newbie_shown");
+  },
+  { immediate: true }
+);
 
 const qrImage = ref("");
 const qrFailed = ref(false);
@@ -220,24 +358,76 @@ watch(
   { immediate: true }
 );
 
-/** 资源地址 / 提取码只做复制、不做跳转：外链直跳会落到 PC 网页版，
- *  与「把人往手机端引」的目的正好相反。 */
-const copiedField = ref<"link" | "code" | "">("");
+/** 复制口令只做复制、不做跳转：项目里所有外链直跳路径早已收敛到
+ *  「获取」，这里若把地址做成 <a href> 等于给 PC 用户开一条直跳
+ *  PC 网页版的旁路，与「把人往手机端引」的目的正好相反。
+ *  2026-12-15 起手机端的跳转收敛到**主按钮** openInApp（同一次手势内跳转）。
+ *  2026-12-18：全盘型统一为口令块，唯一复制动作就是 copyKouling。 */
+const copiedKouling = ref(false);
 let copiedTimer: ReturnType<typeof setTimeout> | null = null;
-async function copyField(text: string, field: "link" | "code") {
-  if (!text) return;
+/** 写剪贴板：优先异步 API，非安全上下文/被拒时回退 execCommand */
+async function writeClipboardText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
+    return true;
   } catch {
-    copiedField.value = "";
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+/** 复制口令（2026-12-17 夸克先行，2026-12-18 全盘型统一）：唯一复制动作，
+ *  复制整段官方口令（含链接与提取码），不再复制裸链接；埋点统一走 copy_kouling。 */
+async function copyKouling() {
+  const text = shareText.value;
+  if (!text) return;
+  const ok = await writeClipboardText(text);
+  if (!ok) {
+    copiedKouling.value = false;
     return;
   }
-  copiedField.value = field;
+  copiedKouling.value = true;
+  trackStage("copy_kouling");
   if (copiedTimer) clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => (copiedField.value = ""), 2000);
+  copiedTimer = setTimeout(() => (copiedKouling.value = false), 2000);
 }
 
-/** 标题 = 当前该做的动作（桌面端出码时直接给扫码指令） */
+/** 桌面端放大二维码（扫码成功率的代理指标） */
+function zoomQr(): void {
+  qrZoomed.value = true;
+  trackStage("qr_zoom");
+}
+
+/**
+ * 移动端「在 X 中打开」主按钮（2026-12-15）。
+ *
+ * 为什么不做成「点击 → 等转存 → 自动跳」：跳转目标必须是**我们账号新建的分享**
+ * （原链接转存不计佣），而它要等转存跑完才有（p50 6s / p90 20s）；异步再
+ * window.open 会被浏览器按弹窗拦截，还会在失败时留下空白页。所以顺序只能是
+ * 先等结果、再由用户手势一跳。
+ *
+ * 跳转前先埋点（keepalive fetch，页面被切走也会发出），这样「拿到资源 → 去 APP
+ * 打开」这一段转化率可算；埋点失败不影响跳转。
+ */
+function openInApp(): void {
+  const url = qrUrlText.value;
+  if (!url) return;
+  trackStage("open_app");
+  window.location.href = url;
+}
+
+/** 标题 = 当前该做的动作（桌面端出码时直接给扫码指令，不再出现「微信扫码」
+ *  这种没有码可扫的承诺） */
 const dialogTitle = computed(() => {
   if (showResourcePanel.value) {
     // 桌面端出码时给扫码指令；手机端（或磁力这类不可出码的）就是拿到资源了
@@ -254,6 +444,7 @@ const dialogTitle = computed(() => {
   if (dialogStatus.value === "fallback") return "为你准备了原始链接";
   if (dialogStatus.value === "limited") return "该网盘今日已达上限";
   if (dialogStatus.value === "dead") return "该资源已失效";
+  if (dialogStatus.value === "blocked") return "该类链接已下线";
   return "获取失败";
 });
 
@@ -267,7 +458,7 @@ function onKeydown(e: KeyboardEvent) {
   if (dialogOpen.value) closeTransferDialog();
 }
 
-// 弹窗打开期间锁定页面滚动；关弹窗时收起放大层
+// 弹窗打开期间锁定页面滚动（与原 WC 行为一致）；关弹窗时收起放大层
 watch(dialogOpen, (open) => {
   if (typeof document === "undefined") return;
   document.body.style.overflow = open ? "hidden" : "";
@@ -393,6 +584,25 @@ onBeforeUnmount(() => {
   color: var(--text-tertiary, #6b7280);
   line-height: 1.5;
 }
+/* 桌面端未安装 App 的兜底指引（2026-12-18）：不能比主指令更抢眼，但要能被看到 */
+.tsd-sub--noapp {
+  font-size: 12px;
+  line-height: 1.55;
+  max-width: 280px;
+}
+/* 保存轻提醒（2026-12-18）：非首存用户的常驻一句，琥珀色与首存教程同一语义 */
+.tsd-save-hint {
+  width: 100%;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--warning-ink, #b45309);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
 
 /* 转圈 */
 .tsd-spin {
@@ -410,13 +620,44 @@ onBeforeUnmount(() => {
 .tsd-modal--res {
   width: 400px;
 }
+/* 桌面端出码：左右两栏（左二维码 / 右引导与口令），需要更宽的卡片承载（2026-12-18） */
+.tsd-modal--desk {
+  width: 600px;
+}
 .tsd-status--res {
   justify-content: flex-start;
   min-height: 0;
   gap: 10px;
 }
-
-/* 新用户首存引导：琥珀色（正向、非警告），是新用户唯一会认真读的地方 */
+/* 桌面端两栏布局（2026-12-18）：默认内容竖排时总高超过 88vh 会出纵向滚动条，
+   改成左码右文后整卡约 420px 高，二维码与保存引导同时可见、不用滚 */
+.tsd-status--desk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px 20px;
+  text-align: left;
+}
+.tsd-res-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.tsd-res-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.tsd-status--desk .tsd-res-main {
+  align-items: stretch;
+}
+/* 新用户首存引导：琥珀色（正向、非警告），信息密度高于普通副文案——
+   这是新用户唯一一次会认真读的地方 */
 .tsd-newbie {
   width: 100%;
   padding: 10px 12px;
@@ -497,13 +738,28 @@ onBeforeUnmount(() => {
   line-height: 1.5;
   color: var(--text-tertiary, #9ca3af);
 }
-.tsd-qr-zoom-tip {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text-tertiary, #9ca3af);
+
+/* 移动端主按钮（2026-12-15）：整宽大点击区，主色底白字——手机端唯一的主视觉动作 */
+.tsd-open-app {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary-solid, #4f46e5);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+.tsd-open-app:active {
+  opacity: 0.85;
 }
 
-/* 名称 / 资源地址 / 提取码 */
+/* 名称 + 口令块（2026-12-18：全盘型统一口令交付，不再展示裸链接与单独提取码） */
 .tsd-meta {
   width: 100%;
   display: flex;
@@ -522,53 +778,92 @@ onBeforeUnmount(() => {
   line-height: 1.5;
   word-break: break-word;
 }
-.tsd-meta-row {
+
+/* 口令块（2026-12-17 夸克先行，2026-12-18 全盘型统一）：整段官方口令复制给对应 APP 剪贴板识别 */
+.tsd-kouling {
   display: flex;
-  align-items: baseline;
-  gap: 4px;
+  flex-direction: column;
+  gap: 6px;
   width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-light, rgba(17, 24, 39, 0.08));
+  border-radius: 8px;
+  background: var(--bg-hover, rgba(17, 24, 39, 0.03));
+  text-align: left;
+}
+.tsd-kouling-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tsd-kouling-label {
   font-size: 12px;
-  color: var(--text-tertiary, #6b7280);
+  font-weight: 600;
+  color: var(--text-secondary, #4b5563);
 }
-.tsd-meta-label {
+.tsd-kouling-copy {
   flex-shrink: 0;
-}
-.tsd-meta-link {
-  flex: 1;
-  min-width: 0;
-  color: var(--primary, #4f46e5);
-  word-break: break-all;
-}
-/* 手机端地址是真外链（点了就跳），桌面端只是文本 */
-a.tsd-meta-link {
-  text-decoration: none;
-}
-a.tsd-meta-link:active,
-a.tsd-meta-link:hover {
-  text-decoration: underline;
-}
-.tsd-meta-code {
-  flex: 1;
-  min-width: 0;
-  color: var(--primary, #4f46e5);
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-.tsd-meta-copy {
-  flex-shrink: 0;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border: none;
   border-radius: 6px;
-  background: var(--bg-hover, rgba(17, 24, 39, 0.06));
-  color: var(--text-secondary, #4b5563);
+  background: var(--primary-solid, #4f46e5);
+  color: #fff;
   font-family: inherit;
   font-size: 12px;
-  line-height: 1.5;
+  font-weight: 600;
+  line-height: 1.4;
   cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
+  transition: opacity var(--transition-fast);
 }
-.tsd-meta-copy:hover {
-  color: var(--primary, #4f46e5);
+.tsd-kouling-copy:active {
+  opacity: 0.85;
+}
+.tsd-kouling-text {
+  margin: 0;
+  max-height: 96px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-tertiary, #6b7280);
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
+/* 桌面端口令折叠（2026-12-18）：默认只露一行次级标题，点击才展开口令文本与复制
+   按钮——桌面端的第一动作应该是手机扫码，而不是复制口令粘进电脑客户端 */
+.tsd-kouling--folded {
+  display: block;
+  padding: 0;
+}
+.tsd-kouling-summary {
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-tertiary, #6b7280);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.tsd-kouling-summary::-webkit-details-marker {
+  display: none;
+}
+.tsd-kouling-summary::before {
+  content: "▸ ";
+  color: var(--text-tertiary, #9ca3af);
+}
+.tsd-kouling--folded[open] .tsd-kouling-summary::before {
+  content: "▾ ";
+}
+.tsd-kouling--folded[open] .tsd-kouling-summary {
+  border-bottom: 1px dashed var(--border-light, rgba(17, 24, 39, 0.12));
+  color: var(--text-secondary, #4b5563);
+}
+.tsd-kouling--folded .tsd-kouling-head {
+  padding: 8px 10px 0;
+}
+.tsd-kouling--folded .tsd-kouling-text {
+  padding: 6px 10px 8px;
 }
 
 /* 全屏放大：PC 上用户拿手机扫屏幕，码越大越好识别 */
@@ -595,6 +890,14 @@ a.tsd-meta-link:hover {
   margin: 0;
   font-size: 14px;
   color: #e5e7eb;
+}
+.tsd-zoom-sub {
+  margin: 0;
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #cbd5e1;
+  text-align: center;
 }
 
 @keyframes tsd-fade {

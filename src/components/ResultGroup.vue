@@ -72,7 +72,8 @@
               class="transfer-btn"
               :class="{
                 'transfer-btn--loading': getStatus(r) === 'loading',
-                'transfer-btn--dead': getStatus(r) === 'dead',
+                'transfer-btn--dead':
+                  getStatus(r) === 'dead' || getStatus(r) === 'blocked',
                 'transfer-btn--suspect':
                   linkStatus(r) === 'bad' && getStatus(r) === 'idle',
                 'transfer-btn--done': getStatus(r) === 'done',
@@ -163,7 +164,12 @@ function getStatus(r: MergedLink) {
  */
 function isTransferBtnDisabled(r: MergedLink): boolean {
   const st = getStatus(r);
-  return st === "loading" || st === "dead" || (transferBusy.value && st !== "done");
+  return (
+    st === "loading" ||
+    st === "dead" ||
+    st === "blocked" ||
+    (transferBusy.value && st !== "done")
+  );
 }
 
 /** 按钮文案：默认动作统一叫「获取」（2026-09-05 用户拍板，与小程序端一致） */
@@ -172,6 +178,8 @@ function transferBtnLabel(r: MergedLink): string {
   if (st === "loading") return "获取中…";
   if (st === "done") return "已获取";
   if (st === "dead") return "已失效";
+  // 链接协议下线（2026-12-11）：磁力/电驴/迅雷专用链，不交付且不可重试
+  if (st === "blocked") return "已下线";
   // 注意：每日代存额度打满后**不做任何文案变化**（2026-11-18 官方站拍板）——
   // 额度规则只在内部可见，按钮一律「获取」，用户拿到的仍是可用链接
   // 疑似失效：文案保留"可以点"的语义，不用「已失效」这种结论式措辞
@@ -180,6 +188,7 @@ function transferBtnLabel(r: MergedLink): string {
 }
 
 function btnTitle(r: MergedLink): string {
+  if (getStatus(r) === "blocked") return "该类链接已下线";
   if (getStatus(r) === "dead") return "该资源已失效，无法获取";
   const st = getStatus(r);
   if (st === "done") return "点击查看并复制获取的内容";

@@ -17,6 +17,7 @@ import { apiUrl } from "../api/client";
 import { getAnonTicketSafe } from "../api/auth";
 import type { MergedLinks } from "../types";
 import { countMerged, mergeMergedByType } from "../utils/merge";
+import { setTransferSearchTerm } from "./useTransfer";
 
 export interface SearchOptions {
   keyword: string;
@@ -297,6 +298,9 @@ export function useSearch() {
       state.value.error = "请输入搜索关键词";
       return;
     }
+    // 搜索词上下文（2026-09-24 漏斗闭环）：之后所有「获取」与交付埋点都带上 term，
+    // 后端据此把点击/交付归因到搜索词
+    setTransferSearchTerm(keyword);
     // iOS Safari：搜索前先收起键盘
     if (
       typeof window !== "undefined" &&
