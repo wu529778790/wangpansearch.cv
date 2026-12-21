@@ -189,6 +189,7 @@ function layout({ title, description, canonical, body, jsonLd = [], robots = "in
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:image" content="${abs("og.png")}" />
 <meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/svg+xml" href="/icons/logo.svg" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
