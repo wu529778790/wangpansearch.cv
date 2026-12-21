@@ -198,6 +198,7 @@ import { useHotKeywords } from "../composables/useHotKeywords";
 import { platformInfo } from "../config/platforms";
 import { SITE } from "../config/site";
 import { orderDriverGroups } from "../utils/driverPriority";
+import { track } from "../utils/track";
 import type { MergedLink } from "../types";
 
 // 供 KeepAlive 按名字缓存（只缓存首页：搜索状态不因去「每日更新」再回来而丢失，
@@ -251,6 +252,7 @@ async function doSearch() {
   if (!keyword || loading.value) return;
   submittedKw.value = keyword;
   syncUrl(keyword);
+  track("search", { cat: searchCat.value || "all" });
   await performSearch({
     keyword,
     cat: searchCat.value || undefined,
