@@ -71,5 +71,10 @@
       "a": "索引抓到的码可能已经过期或被分享者修改。回到搜索页换一条刚发布不久的结果，通常比在旧链接上反复尝试更有效。"
     }
   ],
-  "related": ["guide/baidu-extract-code", "guide/link-expired-recovery", "guide/netdisk-search-keywords", "guide/how-to-save"]
+  "related": [
+    "guide/baidu-extract-code",
+    "guide/link-expired-recovery",
+    "guide/netdisk-search-keywords",
+    "guide/share-link-formats"
+  ]
 }

@@ -57,7 +57,7 @@
 
 ## 三、50 篇选题库
 
-图例：✅ 已完成（35）｜📋 待写（15）
+图例：✅ 已完成（45）｜📋 待写（5）
 
 ### A. 平台与设备操作（18）
 | # | 状态 | slug | 主关键词 / 解决的问题 |
@@ -70,16 +70,16 @@
 | 6 | ✅ | `guide/uc-search-save` | UC 网盘资源怎么搜、怎么保存 |
 | 7 | ✅ | `guide/quark-web-save` | 夸克网盘网页版怎么保存分享文件 |
 | 8 | ✅ | `guide/mobile-cloud-search-save` | 移动云盘资源怎么搜、怎么保存 |
-| 9 | 📋 | `guide/tianyi-search-save` | 天翼云盘资源怎么搜、怎么保存 |
-| 10 | 📋 | `guide/aliyun-search-save` | 阿里云盘资源怎么搜、怎么保存 |
-| 11 | 📋 | `guide/123pan-search-save` | 123 网盘资源怎么搜、怎么保存 |
-| 12 | 📋 | `guide/ios-save-steps` | iPhone 怎么保存网盘分享 |
-| 13 | 📋 | `guide/android-save-steps` | 安卓手机保存网盘资源通用步骤 |
-| 14 | 📋 | `guide/qr-code-save` | 网盘分享二维码怎么扫、扫不开怎么办 |
-| 15 | 📋 | `guide/pc-save-steps` | 电脑端保存网盘资源的通用流程 |
-| 16 | 📋 | `guide/share-link-formats` | 常见网盘分享链接格式怎么认（夸克/百度/迅雷/UC/115） |
-| 17 | 📋 | `guide/baidu-transfer-mobile` | 百度网盘 App 怎么转存别人的分享 |
-| 18 | 📋 | `guide/quark-app-scan-login` | 夸克网盘扫码登录失败怎么排查 |
+| 9 | ✅ | `guide/tianyi-search-save` | 天翼云盘资源怎么搜、怎么保存 |
+| 10 | ✅ | `guide/aliyun-search-save` | 阿里云盘资源怎么搜、怎么保存 |
+| 11 | ✅ | `guide/123pan-search-save` | 123 网盘资源怎么搜、怎么保存 |
+| 12 | ✅ | `guide/ios-save-steps` | iPhone 怎么保存网盘分享 |
+| 13 | ✅ | `guide/android-save-steps` | 安卓手机保存网盘资源通用步骤 |
+| 14 | ✅ | `guide/qr-code-save` | 网盘分享二维码怎么扫、扫不开怎么办 |
+| 15 | ✅ | `guide/pc-save-steps` | 电脑端保存网盘资源的通用流程 |
+| 16 | ✅ | `guide/share-link-formats` | 常见网盘分享链接格式怎么认（夸克/百度/迅雷/UC/115） |
+| 17 | ✅ | `guide/baidu-transfer-mobile` | 百度网盘 App 怎么转存别人的分享 |
+| 18 | ✅ | `guide/quark-app-scan-login` | 夸克网盘扫码登录失败怎么排查 |
 
 ### B. 失效、提取码与转存排查（13）
 | # | 状态 | slug | 主关键词 / 解决的问题 |

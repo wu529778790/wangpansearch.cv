@@ -78,5 +78,11 @@
       "a": "转存本身通常不要求会员，但下载速度、在线播放清晰度和部分大文件能力与账号权益有关，具体以 115 官方当前页面说明为准。"
     }
   ],
-  "related": ["guide/quark-search", "guide/xunlei-search-save", "guide/netdisk-search-keywords"]
+  "related": [
+    "guide/quark-search",
+    "guide/xunlei-search-save",
+    "guide/netdisk-search-keywords",
+    "guide/tianyi-search-save",
+    "guide/aliyun-search-save"
+  ]
 }

@@ -77,5 +77,11 @@
       "a": "提取码通常写在分享文案里，或由搜索索引从分享描述中抓取。只有链接没有提取码时，换一条同名分享通常比猜码更快。"
     }
   ],
-  "related": ["guide/how-to-save", "guide/mobile-save-steps", "guide/netdisk-search-keywords"]
+  "related": [
+    "guide/how-to-save",
+    "guide/mobile-save-steps",
+    "guide/netdisk-search-keywords",
+    "guide/123pan-search-save",
+    "guide/tianyi-search-save"
+  ]
 }

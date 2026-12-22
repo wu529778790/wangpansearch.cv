@@ -67,5 +67,10 @@
       "a": "保存不需要。在线播放清晰度、下载速度和部分大文件转存限制与会员有关，属于百度网盘侧的规则。"
     }
   ],
-  "related": ["guide/baidu-extract-code", "guide/free-ebook-sources", "guide/how-to-save"]
+  "related": [
+    "guide/baidu-extract-code",
+    "guide/free-ebook-sources",
+    "guide/how-to-save",
+    "guide/baidu-transfer-mobile"
+  ]
 }

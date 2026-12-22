@@ -75,5 +75,12 @@
       "a": "保存到网盘不占用手机本地存储，只消耗网盘账号的容量；只有下载到手机本地时才需要手机空间。"
     }
   ],
-  "related": ["guide/quark-search", "guide/how-to-save", "guide/quark-web-save", "guide/mobile-cloud-search-save", "guide/uc-search-save", "guide/save-not-found"]
+  "related": [
+    "guide/quark-search",
+    "guide/quark-web-save",
+    "guide/ios-save-steps",
+    "guide/android-save-steps",
+    "guide/mobile-cloud-search-save",
+    "guide/save-not-found"
+  ]
 }

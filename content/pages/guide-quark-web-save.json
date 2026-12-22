@@ -76,5 +76,11 @@
       "a": "保存结果是一样的，都会进入同一个夸克账号的网盘。区别只在界面入口和部分操作路径，保存后两端同步可见。"
     }
   ],
-  "related": ["guide/quark-search", "guide/quark-transfer-failed", "guide/mobile-save-steps"]
+  "related": [
+    "guide/quark-search",
+    "guide/quark-transfer-failed",
+    "guide/mobile-save-steps",
+    "guide/quark-app-scan-login",
+    "guide/pc-save-steps"
+  ]
 }
