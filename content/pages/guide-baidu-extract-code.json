@@ -71,5 +71,5 @@
       "a": "没有用了。提取码只用于打开别人的分享；文件保存到你自己的账号后，直接从「我的网盘」打开即可。"
     }
   ],
-  "related": ["guide/baidu-search", "guide/how-to-check-dead-link", "guide/how-to-save"]
+  "related": ["guide/baidu-search", "guide/how-to-check-dead-link", "guide/how-to-save", "guide/extract-code-missing"]
 }

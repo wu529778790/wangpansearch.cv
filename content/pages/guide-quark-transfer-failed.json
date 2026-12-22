@@ -71,5 +71,5 @@
       "a": "优先检查你的剩余空间和登录状态，再对比两端客户端版本；如果对方也存不了，基本可以确定是分享失效或被平台标记。"
     }
   ],
-  "related": ["guide/quark-search", "guide/how-to-save", "guide/how-to-check-dead-link"]
+  "related": ["guide/quark-search", "guide/how-to-save", "guide/transfer-failed-general", "guide/insufficient-space"]
 }

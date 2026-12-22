@@ -57,7 +57,7 @@
 
 ## 三、50 篇选题库
 
-图例：✅ 已完成（13）｜🚧 本批新增（5）｜📋 待写（32）
+图例：✅ 已完成（26）｜📋 待写（24）
 
 ### A. 平台与设备操作（18）
 | # | 状态 | slug | 主关键词 / 解决的问题 |
@@ -66,10 +66,10 @@
 | 2 | ✅ | `guide/baidu-search` | 百度网盘搜索技巧 |
 | 3 | ✅ | `guide/xunlei-search-save` | 迅雷云盘资源怎么搜、怎么保存 |
 | 4 | ✅ | `guide/mobile-save-steps` | 手机端怎么保存网盘资源 |
-| 5 | 🚧 | `guide/115-search-save` | 115 网盘资源怎么搜、怎么保存 |
-| 6 | 🚧 | `guide/uc-search-save` | UC 网盘资源怎么搜、怎么保存 |
-| 7 | 🚧 | `guide/quark-web-save` | 夸克网盘网页版怎么保存分享文件 |
-| 8 | 🚧 | `guide/mobile-cloud-search-save` | 移动云盘资源怎么搜、怎么保存 |
+| 5 | ✅ | `guide/115-search-save` | 115 网盘资源怎么搜、怎么保存 |
+| 6 | ✅ | `guide/uc-search-save` | UC 网盘资源怎么搜、怎么保存 |
+| 7 | ✅ | `guide/quark-web-save` | 夸克网盘网页版怎么保存分享文件 |
+| 8 | ✅ | `guide/mobile-cloud-search-save` | 移动云盘资源怎么搜、怎么保存 |
 | 9 | 📋 | `guide/tianyi-search-save` | 天翼云盘资源怎么搜、怎么保存 |
 | 10 | 📋 | `guide/aliyun-search-save` | 阿里云盘资源怎么搜、怎么保存 |
 | 11 | 📋 | `guide/123pan-search-save` | 123 网盘资源怎么搜、怎么保存 |
@@ -89,19 +89,19 @@
 | 21 | ✅ | `guide/baidu-extract-code` | 百度网盘提取码错误、没有提取码怎么办 |
 | 22 | ✅ | `guide/quark-transfer-failed` | 夸克网盘转存失败怎么排查 |
 | 23 | ✅ | `guide/archive-password-fix` | 网盘压缩包密码、损坏与分卷问题 |
-| 24 | 📋 | `guide/link-expired-recovery` | 网盘链接提示「分享已过期」还能恢复吗 |
-| 25 | 📋 | `guide/netdisk-violation-removed` | 网盘分享被提示违规/侵权下架怎么办 |
-| 26 | 📋 | `guide/transfer-failed-general` | 网盘转存失败通用排查（多平台） |
-| 27 | 📋 | `guide/insufficient-space` | 网盘提示空间不足怎么清理 |
-| 28 | 📋 | `guide/download-slow` | 网盘下载慢的原因和排查思路 |
-| 29 | 📋 | `guide/extract-code-missing` | 只有链接没有提取码怎么办 |
-| 30 | 📋 | `guide/zip-split-fix` | 分卷压缩包（part1/part2）怎么解压 |
-| 31 | 📋 | `guide/save-not-found` | 保存成功但找不到文件怎么办 |
+| 24 | ✅ | `guide/link-expired-recovery` | 网盘链接提示「分享已过期」还能恢复吗 |
+| 25 | ✅ | `guide/netdisk-violation-removed` | 网盘分享被提示违规/侵权下架怎么办 |
+| 26 | ✅ | `guide/transfer-failed-general` | 网盘转存失败通用排查（多平台） |
+| 27 | ✅ | `guide/insufficient-space` | 网盘提示空间不足怎么清理 |
+| 28 | ✅ | `guide/download-slow` | 网盘下载慢的原因和排查思路 |
+| 29 | ✅ | `guide/extract-code-missing` | 只有链接没有提取码怎么办 |
+| 30 | ✅ | `guide/zip-split-fix` | 分卷压缩包（part1/part2）怎么解压 |
+| 31 | ✅ | `guide/save-not-found` | 保存成功但找不到文件怎么办 |
 
 ### C. 搜索技巧与结果筛选（5）
 | # | 状态 | slug | 主关键词 / 解决的问题 |
 | --- | --- | --- | --- |
-| 32 | 🚧 | `guide/netdisk-search-keywords` | 网盘搜索关键词怎么写、搜不到怎么排查 |
+| 32 | ✅ | `guide/netdisk-search-keywords` | 网盘搜索关键词怎么写、搜不到怎么排查 |
 | 33 | 📋 | `guide/search-no-results` | 网盘搜索没有结果怎么办 |
 | 34 | 📋 | `guide/search-keyword-alias` | 搜不到资源时怎么换别名/译名/原名 |
 | 35 | 📋 | `guide/search-by-format` | 按文件格式搜索（pdf/epub/mp4/mkv） |
