@@ -121,6 +121,7 @@
             return;
           }
           var s = document.createElement("script");
+          s.id = "wx-auth-sdk-umd";
           s.src = SDK_URLS[i];
           var settled = false;
           var timer = setTimeout(settle, PER_ATTEMPT_TIMEOUT_MS);
@@ -154,15 +155,275 @@
     </script>
 
     <!--
-      首屏静态内容：搜索引擎（尤其不执行 JS 的百度）抓到的就是这一段。
-      Vue 挂载后会替换掉 #app 内部节点，因此不必与组件像素级一致，只要求内容
-      真实、与页面主题一致——不要塞搜索引擎专属的堆词内容，那是镜像站的典型特征。
+      首屏静态壳（与 Vue 应用的首帧同构）+ 页面 SEO 正文。
+      为什么不再只放一段纯文字：Vue 挂载（app.js 到达）时会整体替换 #app，如果
+      之前显示的是「使用指南文章」、之后才是「首页 + 搜索框」，用户会看到整页从
+      文章跳成搜索页（CLS 很大，慢网下尤其明显）。这里先用独立的内联样式渲染
+      与 HomeView/SearchBox 首帧一致的品牌头、分类片选、搜索框和热词骨架，
+      Vue 挂载后视觉上原地接管；下方仍保留给不执行 JS 爬虫看的指南正文。
+      静态搜索框是原生 GET /?q= 表单，app.js 未到时也能直接搜（挂载后自动搜）。
     -->
     <style>
+      /* ===== 首屏静态壳（只用于 app.js 到达前；类名 boot-* 与 scoped 样式隔离） ===== */
+      .boot-layout {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow-x: hidden;
+      }
+      .boot-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        overflow: hidden;
+      }
+      .boot-blob {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.28;
+        animation: bootBlobFloat 8s ease-in-out infinite;
+      }
+      .boot-blob-1 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle at 40% 40%, #818cf8 0%, #4f46e5 45%, transparent 72%);
+        top: -100px;
+        left: -100px;
+      }
+      .boot-blob-2 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle at 40% 40%, #c4b5fd 0%, #7c3aed 45%, transparent 72%);
+        bottom: -50px;
+        right: -50px;
+        animation-delay: 2s;
+      }
+      .boot-blob-3 {
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(circle at 40% 40%, #38bdf8 0%, #0ea5e9 45%, transparent 72%);
+        top: 50%;
+        left: 70%;
+        animation-delay: 4s;
+      }
+      @keyframes bootBlobFloat {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(30px, -50px) scale(1.1); }
+        66% { transform: translate(-20px, 20px) scale(0.9); }
+      }
+      .boot-main {
+        flex: 1;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .boot-home {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        width: 100%;
+      }
+      .boot-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0 0;
+        text-align: center;
+      }
+      .boot-lockup {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .boot-logo {
+        display: block;
+        flex: none;
+        width: 48px;
+        height: 48px;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+      }
+      .boot-brand {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: var(--text-primary, #111827);
+      }
+      .boot-tagline {
+        margin: 0;
+        max-width: 860px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--text-secondary, #4b5563);
+      }
+      .boot-tagline .boot-sep {
+        margin: 0 6px;
+        opacity: 0.65;
+      }
+      .boot-search {
+        width: 100%;
+      }
+      .boot-cats {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 4px 10px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .boot-cats::-webkit-scrollbar {
+        display: none;
+      }
+      .boot-chip {
+        flex: 0 0 auto;
+        padding: 7px 14px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--text-secondary, #4b5563);
+        background: var(--bg-glass, rgba(255, 255, 255, 0.86));
+        border: 1px solid var(--border-light, #e6e9f2);
+        border-radius: 999px;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-appearance: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .boot-chip.active {
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary-solid, #4f46e5), var(--primary-solid-end, #6d28d9));
+        border-color: transparent;
+        font-weight: 600;
+        box-shadow: 0 3px 10px var(--primary-glow, rgba(79, 70, 229, 0.28));
+      }
+      .boot-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 0;
+        padding: 12px 16px;
+        background: var(--bg-glass, rgba(255, 255, 255, 0.86));
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-medium, #d5dae8);
+        border-radius: 18px;
+        box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.1));
+        position: relative;
+        z-index: 70;
+      }
+      .boot-input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        outline: none;
+        padding: 0;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text-primary, #111827);
+        -webkit-appearance: none;
+        -webkit-border-radius: 0;
+        border-radius: 0;
+        -webkit-text-size-adjust: 100%;
+      }
+      .boot-input::placeholder {
+        color: var(--text-tertiary, #6b7280);
+        font-weight: 400;
+      }
+      .boot-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        padding: 8px 12px;
+        border: none;
+        border-radius: var(--radius-md, 10px);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary-solid, #4f46e5), var(--primary-solid-end, #6d28d9));
+        box-shadow: 0 4px 12px var(--primary-glow, rgba(79, 70, 229, 0.28));
+        cursor: pointer;
+        white-space: nowrap;
+        -webkit-appearance: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .boot-submit svg {
+        flex-shrink: 0;
+        stroke: currentColor;
+      }
+      .boot-hot {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+        gap: 12px;
+        width: 100%;
+        padding: 20px;
+        background: var(--bg-primary, #fff);
+        border: 1px solid var(--border-light, #e6e9f2);
+        border-radius: var(--radius-lg, 16px);
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+      }
+      .boot-hot-chip {
+        display: block;
+        width: 100%;
+        height: 38px;
+        border-radius: var(--radius-sm, 8px);
+        background: var(--bg-skeleton, #eef0f6);
+        animation: bootSkeletonPulse 1.4s ease-in-out infinite;
+      }
+      @keyframes bootSkeletonPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.55; }
+      }
+      .boot-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 18px 16px 28px;
+        font-size: 13px;
+        color: var(--text-tertiary, #6b7280);
+      }
+      .boot-footer-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .boot-footer a {
+        color: var(--text-secondary, #4b5563);
+        text-decoration: none;
+      }
+      .boot-footer .boot-sep {
+        opacity: 0.5;
+      }
+      .boot-footer-note {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+        text-align: center;
+        opacity: 0.85;
+      }
+
+      /* ===== 页面 SEO 正文（保留给不执行 JS 的爬虫；Vue 挂载后随 #app 一并替换） ===== */
       .seo-shell {
         max-width: 760px;
         margin: 0 auto;
-        padding: 48px 20px 64px;
+        padding: 8px 0 64px;
         font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
           "Noto Sans SC", "Microsoft YaHei", sans-serif;
         line-height: 1.75;
@@ -199,10 +460,111 @@
         font-size: 13px;
         color: #9ca3af;
       }
+      @media (max-width: 900px) {
+        .boot-main {
+          padding: 16px;
+        }
+      }
+      @media (max-width: 640px) {
+        .boot-logo {
+          width: 40px;
+          height: 40px;
+        }
+        .boot-brand {
+          font-size: 24px;
+        }
+        .boot-box {
+          gap: 8px;
+          padding: 10px 12px;
+        }
+        .boot-input {
+          font-size: 15px;
+        }
+        .boot-submit {
+          padding: 8px 10px;
+          font-size: 13px;
+        }
+        .boot-hot {
+          grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+          gap: 8px;
+          padding: 14px;
+        }
+        .boot-hot-chip {
+          height: 32px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-blob,
+        .boot-hot-chip {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body>
     <div id="app">
+      <!-- 首屏静态壳：与 App.vue / HomeView.vue / SearchBox.vue 的首帧同构，
+           app.js 到达后由 Vue 原地接管，避免整页从文章跳成搜索页 -->
+      <div class="boot-layout">
+        <div class="boot-bg" aria-hidden="true">
+          <div class="boot-blob boot-blob-1"></div>
+          <div class="boot-blob boot-blob-2"></div>
+          <div class="boot-blob boot-blob-3"></div>
+        </div>
+        <main class="boot-main">
+          <div class="boot-home">
+            <header class="boot-hero">
+              <div class="boot-lockup">
+                <img class="boot-logo" src="/icons/logo.svg" alt="" width="48" height="48" fetchpriority="high" aria-hidden="true" />
+                <div class="boot-brand">云盘搜 · 网盘使用指南</div>
+              </div>
+              <p class="boot-tagline"><span>链接失效、提取码错误、转存失败</span><span class="boot-sep" aria-hidden="true">·</span><span>先看排查说明，</span><span>再搜需要的资源</span></p>
+            </header>
+            <section class="boot-search" aria-label="搜索网盘资源">
+              <div class="boot-cats" role="group" aria-label="按网盘类别搜索">
+              <button type="button" class="boot-chip active">全部网盘</button>
+              <button type="button" class="boot-chip">夸克网盘</button>
+              <button type="button" class="boot-chip">百度网盘</button>
+              <button type="button" class="boot-chip">迅雷网盘</button>
+              <button type="button" class="boot-chip">UC网盘</button>
+              <button type="button" class="boot-chip">移动网盘</button>
+              <button type="button" class="boot-chip">天翼网盘</button>
+              <button type="button" class="boot-chip">阿里网盘</button>
+              <button type="button" class="boot-chip">115网盘</button>
+              <button type="button" class="boot-chip">123网盘</button>
+              </div>
+              <form class="boot-box" action="/" method="get" role="search">
+                <input
+                  class="boot-input"
+                  name="q"
+                  aria-label="搜索关键词"
+                  placeholder="搜索网盘资源，支持百度云、阿里云盘、夸克网盘、115网盘、迅雷云盘、天翼云盘、123网盘、移动云盘、UC网盘等"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false" />
+                <button class="boot-submit" type="submit" aria-label="开始搜索">
+                  <span>搜索</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 12h14M12 5l7 7-7 7"></path>
+                  </svg>
+                </button>
+              </form>
+            </section>
+            <div class="boot-hot" aria-hidden="true">
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+              <span class="boot-hot-chip"></span>
+            </div>
       <div class="seo-shell">
         <h1>网盘使用指南：链接失效、提取码、转存失败怎么处理</h1>
         <p>
@@ -282,6 +644,21 @@
         <p class="seo-shell__note">
           延伸阅读：<a href="/guide/">全部网盘使用指南</a> · <a href="/about/">关于本站</a>
         </p>
+      </div>
+          </div>
+        </main>
+        <footer class="boot-footer">
+          <nav class="boot-footer-row">
+            <a href="/guide/">使用指南</a>
+            <span class="boot-sep" aria-hidden="true">·</span>
+            <a href="/about/">关于</a>
+            <span class="boot-sep" aria-hidden="true">·</span>
+            <a href="/privacy/">隐私政策</a>
+            <span class="boot-sep" aria-hidden="true">·</span>
+            <span>© 2026 云盘搜</span>
+          </nav>
+          <p class="boot-footer-note">本站只做指南与搜索，不存储、不上传任何文件；所有链接均来自网盘的公开分享。</p>
+        </footer>
       </div>
     </div>
     <noscript>

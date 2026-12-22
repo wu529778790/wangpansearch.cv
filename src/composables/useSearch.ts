@@ -43,6 +43,31 @@ function parseSSEEventBlock(raw: string): ParsedSSEEvent | null {
   return { event, data };
 }
 
+/** 解析搜索接口非 2xx 响应体里的拒绝原因（code / message / statusMessage） */
+async function readDenyInfo(resp: Response): Promise<{
+  code?: string;
+  message?: string;
+  statusMessage?: string;
+}> {
+  try {
+    const body = (await resp.json()) as any;
+    const data = body?.data ?? {};
+    return {
+      code: typeof data.code === "string" ? data.code : undefined,
+      message:
+        typeof data.message === "string"
+          ? data.message
+          : typeof body?.message === "string"
+            ? body.message
+            : undefined,
+      statusMessage:
+        typeof body?.statusMessage === "string" ? body.statusMessage : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 export function useSearch() {
   const state = ref({
     loading: false,
@@ -140,36 +165,32 @@ export function useSearch() {
 
     try {
       // 匿名票据（服务端票据准入）：建连前取现成的票，走请求头传给服务端。
-      // 拿不到票直接给中性提示；服务端因票无效拒绝时只刷新票据重试一次。
+      // 票据获取整体封顶 4s（SDK 的 CDN 慢时不无限等）；服务端明确回
+      // anon ticket required / invalid ticket 时再补取一次重试。
       let resp: Response | null = null;
-      for (let attempt = 0; attempt <= 1; attempt++) {
+      for (let attempt = 0; attempt < 2; attempt++) {
         const anonTicket = await getAnonTicketSafe().catch(() => null);
-        if (!anonTicket) {
-          state.value.error = "服务暂时不可用，请稍后重试";
-          return;
-        }
         const attemptResp = await fetch(apiUrl("/search.stream", params), {
           signal: controller.signal,
           // 跨域 + 通配 CORS，必须 omit，不使用 Cookie
           credentials: "omit",
           headers: {
             accept: "text/event-stream",
-            "x-anon-ticket": anonTicket,
+            ...(anonTicket ? { "x-anon-ticket": anonTicket } : {}),
           },
         });
-        if (attemptResp.status === 401) {
-          try {
-            await attemptResp.body?.cancel();
-          } catch {}
-          if (attempt === 0) continue;
-          state.value.error = "服务暂时不可用，请稍后重试";
-          return;
-        }
         if (attemptResp.status === 403) {
-          const bodyText = await attemptResp.text().catch(() => "");
-          const ticketRejected = /anon ticket required|invalid ticket/i.test(bodyText);
+          const info = await readDenyInfo(attemptResp);
+          const ticketRejected =
+            /anon ticket required|invalid ticket/i.test(
+              `${info.statusMessage ?? ""} ${info.message ?? ""}`
+            );
           if (ticketRejected && attempt === 0) continue;
-          state.value.error = "服务暂时不可用，请稍后重试";
+          state.value.error =
+            info.message ||
+            (info.statusMessage === "anon ticket required"
+              ? "请刷新页面后重试"
+              : "服务暂时不可用，请稍后重试");
           return;
         }
         resp = attemptResp;
@@ -180,12 +201,21 @@ export function useSearch() {
         return;
       }
 
-      if (resp.status === 429) {
-        // 匿名搜索限额：10 次/60s + 40 次/天（脚本嫌疑档更紧），不引导登录
-        state.value.error = "今天搜索额度已用完或操作太频繁，请稍后再试";
-        return;
-      }
       if (!resp.ok) {
+        if (resp.status === 401) {
+          try {
+            await resp.body?.cancel();
+          } catch {}
+          state.value.error = "服务暂时不可用，请稍后重试";
+          return;
+        }
+        if (resp.status === 429) {
+          // 匿名搜索限额：明确告知已达上限，不显示含糊的「搜索失败」
+          const info = await readDenyInfo(resp);
+          state.value.error =
+            info.message || "今天搜索额度已用完或操作太频繁，请稍后再试";
+          return;
+        }
         state.value.error = "服务暂时不可用，请稍后重试";
         return;
       }

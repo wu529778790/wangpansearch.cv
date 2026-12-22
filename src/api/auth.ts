@@ -138,31 +138,47 @@ let anonTicketPromise: Promise<string | null> | null = null;
 let anonTicketFailedAt = 0;
 
 /**
- * 安全获取匿名票据（任何失败返回 null）。失败缓存 60s，防每次请求都空撞 SDK。
+ * 安全获取匿名票据（任何失败返回 null）。
+ *
+ * timeoutMs 是**整个票据获取流程**（等 SDK + 取票）的上限：SDK 的 CDN 在境内
+ * 可能很慢或被墙，不能因为一张还没就绪的票让用户点搜索后无限等待。
+ * 超时按无票返回且不记失败缓存（服务端收到无票会回 403 anon ticket required，
+ * 调用方补取一次票据再试）；真正的失败（旧版 SDK / 签发异常）才缓存 60s，
+ * 防止每次都空撞。
  */
-export async function getAnonTicketSafe(timeoutMs = 3000): Promise<string | null> {
+export async function getAnonTicketSafe(timeoutMs = 4000): Promise<string | null> {
   if (typeof window === "undefined") return null;
   if (anonTicketPromise) return anonTicketPromise;
   if (Date.now() - anonTicketFailedAt < ANON_TICKET_RETRY_MS) return null;
   anonTicketPromise = (async () => {
+    let timedOut = false;
     try {
-      const WxAuth = await resolveWxAuth();
-      const fn = WxAuth.getOrCreateAnonTicket;
-      if (typeof fn !== "function") {
-        // 旧版 SDK（<1.2.44）：无票据能力，按无票处理
-        return null;
-      }
-      const t = await Promise.race([
-        Promise.resolve(fn.call(WxAuth)),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+      const timeoutPromise = new Promise<null>((resolve) => {
+        setTimeout(() => {
+          timedOut = true;
+          resolve(null);
+        }, timeoutMs);
+      });
+      const ticket = await Promise.race([
+        (async () => {
+          const WxAuth = await resolveWxAuth();
+          const fn = WxAuth.getOrCreateAnonTicket;
+          if (typeof fn !== "function") {
+            // 旧版 SDK（<1.2.44）：无票据能力，按无票处理
+            return null;
+          }
+          return await fn.call(WxAuth);
+        })(),
+        timeoutPromise,
       ]);
-      if (typeof t !== "string" || t.length === 0) {
+      if (timedOut) return null;
+      if (typeof ticket !== "string" || ticket.length === 0) {
         throw new Error("匿名票据签发失败或为空");
       }
-      return t;
+      return ticket;
     } catch (e) {
       anonTicketFailedAt = Date.now();
-      console.warn("[wx-auth] 匿名票据获取失败", e);
+      console.warn("[wx-auth] 匿名票据获取失败（按无票请求发送）", e);
       return null;
     } finally {
       anonTicketPromise = null; // 允许下次调用重试（成功路径读 localStorage，开销极小）

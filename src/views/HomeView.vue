@@ -132,7 +132,7 @@
     </section>
 
     <!-- 空状态 -->
-    <section v-else-if="searched && !loading && !deepLoading && !paused" class="empty-state">
+    <section v-else-if="searched && !loading && !deepLoading && !paused && !error" class="empty-state">
       <div class="empty-card">
         <div class="empty-card__main">
           <div class="empty-icon" aria-hidden="true">
@@ -146,6 +146,18 @@
           <div class="empty-card__text">
             <h3>未找到相关资源</h3>
             <p>试试其他关键词，或稍后再试</p>
+            <!-- 关键词太长/太多时的可执行引导（对齐官方站 2026-12-02）：给一个一键重搜的核心词 -->
+            <div v-if="emptyKeywordAdvice" class="empty-advice">
+              <span class="empty-advice__text">
+                这个词有 {{ emptyKeywordAdvice.words }} 个词，去掉季数、清晰度和字幕更容易搜到
+              </span>
+              <button
+                type="button"
+                class="empty-advice__tag"
+                @click="quickSearch(emptyKeywordAdvice.term)">
+                只搜「{{ emptyKeywordAdvice.term }}」
+              </button>
+            </div>
           </div>
         </div>
         <div v-if="emptySuggestions.length > 0" class="empty-suggestions">
@@ -240,6 +252,34 @@ const elapsedSeconds = computed(() => (elapsedMs.value / 1000).toFixed(1));
 const { keywords: hotKeywords, ensureLoaded: ensureHotKeywords } = useHotKeywords();
 // 空状态推荐词：取词表前 5 个（官方站 2026-09-23 口径，替代已下线的热搜统计）
 const emptySuggestions = computed(() => hotKeywords.value.slice(0, 5));
+
+/**
+ * 空结果页的「关键词太多/太长」引导（对齐官方站 2026-12-02）
+ *
+ * 线上不少零结果是把「片名 + 季数 + 集数 + 清晰度 + 字幕」整串塞进来。
+ * 明确告诉用户去掉修饰，并给一个一键重搜的核心词，比只丢一句「试试其他关键词」
+ * 可执行得多。
+ * 触发条件偏保守（避免对正常短词打扰）：空格/逗号分隔 ≥3 个词、整串 >14 字，
+ * 或含季集/清晰度/字幕这类修饰词；简化后与原词相同则不给按钮。
+ */
+const emptyKeywordAdvice = computed(() => {
+  const raw = submittedKw.value.trim();
+  if (!raw) return null;
+  const tokens = raw.split(/[\s,，、|/]+/).filter((t) => t.length > 0);
+  const NOISE_RE =
+    /[0-9一二三四五六七八九十]+\s*(集|季|话|期|卷|部)|4K|8K|1080P|2160P|HDR|REMUX|WEB-?DL|蓝光|内封|中字|字幕|国语|粤语/i;
+  const looksNoisy =
+    tokens.length >= 3 || raw.length > 14 || NOISE_RE.test(raw);
+  if (!looksNoisy) return null;
+  const core = [...tokens].sort((a, b) => b.length - a.length)[0] ?? raw;
+  const term = core
+    .replace(/[（(【\[][^）)】\]]*[）)】\]]/g, "")
+    .replace(/[0-9一二三四五六七八九十]+\s*(集|季|话|期|卷|部)/g, "")
+    .replace(/(4K|8K|1080P|2160P|HDR|REMUX|WEB-?DL|蓝光|内封|中字|字幕|国粤双语|国语|粤语)/gi, "")
+    .trim();
+  if (!term || term === raw) return null;
+  return { words: tokens.length, term };
+});
 
 // 站点 logo（与 index.html 的 favicon 同一个文件，站内自托管：
 // 不再引用主站的图床，避免两个域名共用同一份品牌资源）
@@ -483,6 +523,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  animation: fadeIn 0.4s ease;
 }
 .stats-main {
   display: flex;
@@ -577,6 +618,7 @@ onMounted(async () => {
 /* ===== 结果区 ===== */
 .results-section {
   position: relative;
+  animation: fadeIn 0.5s ease;
 }
 /* 阶梯降级提示条：轻量一行，不抢结果的视觉重心 */
 .match-hint {
@@ -681,6 +723,7 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
   padding: 32px 0;
+  animation: fadeIn 0.4s ease;
 }
 .empty-card {
   width: 100%;
@@ -724,6 +767,34 @@ onMounted(async () => {
   font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.6;
+}
+/* 空结果页「关键词太多/太长」引导（对齐官方站 2026-12-02） */
+.empty-advice {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.empty-advice__text {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  line-height: 1.6;
+}
+.empty-advice__tag {
+  font-size: 13px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.empty-advice__tag:hover {
+  background: var(--primary);
+  color: #fff;
+  transform: translateY(-1px);
 }
 /* 空状态右侧的热搜推荐：与左侧图标区并排，窄屏时改为上下堆叠 */
 .empty-suggestions {
@@ -772,6 +843,7 @@ onMounted(async () => {
   padding: 12px 16px;
   color: var(--error);
   font-weight: 500;
+  animation: fadeIn 0.3s ease;
 }
 
 @media (max-width: 640px) {
@@ -809,7 +881,11 @@ onMounted(async () => {
 
 @media (prefers-reduced-motion: reduce) {
   .pulse-dot,
-  .sk {
+  .sk,
+  .stats-bar,
+  .results-section,
+  .empty-state,
+  .error-alert {
     animation: none;
   }
 }
