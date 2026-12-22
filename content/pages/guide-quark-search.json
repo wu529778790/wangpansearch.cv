@@ -70,5 +70,5 @@
       "a": "搜索和保存本身不需要。会员影响的是下载速度、在线播放清晰度和存储空间，以及部分大文件的转存权限，看你的实际用法。"
     }
   ],
-  "related": ["guide/quark-transfer-failed", "guide/xunlei-search-save", "guide/how-to-save"]
+  "related": ["guide/quark-transfer-failed", "guide/xunlei-search-save", "guide/how-to-save", "guide/quark-web-save"]
 }

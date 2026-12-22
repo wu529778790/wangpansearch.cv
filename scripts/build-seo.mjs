@@ -155,6 +155,14 @@ const abs = (path = "") => {
   return clean ? `${site.url}/${clean}/` : `${site.url}/`;
 };
 
+/**
+ * 静态资源绝对地址（不加结尾斜杠）。
+ *
+ * 不能复用 abs()：它会给所有路径补尾部斜杠，og:image 拼成 `/og.png/`
+ * 后分享卡片只能看到空白（静态资产不存在 `/og.png/index.html`）。
+ */
+const asset = (path = "") => `${site.url}/${String(path).replace(/^\/+/, "")}`;
+
 /** 导航：站内路径，不放任何兄弟站/主站链接 */
 const NAV = [
   { href: "/", label: "搜索" },
@@ -187,8 +195,12 @@ function layout({ title, description, canonical, body, jsonLd = [], robots = "in
 <meta property="og:url" content="${esc(canonical)}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
-<meta property="og:image" content="${abs("og.png")}" />
+<meta property="og:image" content="${esc(asset("og.png"))}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="${esc(asset("og.png"))}" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/svg+xml" href="/icons/logo.svg" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -424,9 +436,15 @@ writeFileSync(
 );
 
 // ===== sitemap =====
+// 首页与 /guide/ 没有独立 updated 字段，用全站最新内容日期做 lastmod，
+// 让搜索引擎在新增/修改指南后知道这两个入口页也变了。
+const latestUpdated = pages.reduce(
+  (latest, page) => (page.updated > latest ? page.updated : latest),
+  ""
+);
 const urls = [
-  { loc: `${site.url}/`, priority: "1.0" },
-  { loc: abs("guide"), priority: "0.6" },
+  { loc: `${site.url}/`, priority: "1.0", lastmod: latestUpdated },
+  { loc: abs("guide"), priority: "0.6", lastmod: latestUpdated },
   ...pages.map((page) => ({
     loc: abs(page.slug),
     priority: page.slug.startsWith("guide/") ? "0.7" : "0.5",

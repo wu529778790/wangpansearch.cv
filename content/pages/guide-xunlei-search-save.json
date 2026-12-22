@@ -76,5 +76,5 @@
       "a": "不同网盘的公开分享数量和索引覆盖不同，同一个资源可能只在某一家网盘有活跃分享。切到「全部」或换关键词再搜通常能找到其他盘型的版本。"
     }
   ],
-  "related": ["guide/quark-search", "guide/mobile-save-steps", "guide/how-to-check-dead-link"]
+  "related": ["guide/quark-search", "guide/mobile-save-steps", "guide/how-to-check-dead-link", "guide/115-search-save"]
 }

@@ -77,5 +77,5 @@
       "a": "保存的是文件本体就不会，它已经在你的账号下；但如果保存的是分享方的「快捷方式」，原文件被删时仍会失效。"
     }
   ],
-  "related": ["guide/how-to-save", "guide/baidu-extract-code", "guide/quark-transfer-failed"]
+  "related": ["guide/how-to-save", "guide/baidu-extract-code", "guide/quark-transfer-failed", "guide/netdisk-search-keywords"]
 }
