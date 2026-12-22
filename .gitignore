@@ -21,3 +21,8 @@ logs
 .claude/
 .codebuddy/
 .playwright-mcp/
+# 工具/部署本地数据
+.workbuddy/
+.wrangler/
+.dev.vars
+.dev.vars.*
