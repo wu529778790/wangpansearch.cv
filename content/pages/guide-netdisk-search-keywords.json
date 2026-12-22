@@ -77,5 +77,5 @@
       "a": "先按盘型筛到你能保存的网盘，再按时间从新到旧看；优先选命名规整、文件数合理、没有大面积「疑似失效」标记的结果，最后点「获取」确认链接当前可用。"
     }
   ],
-  "related": ["guide/quark-search", "guide/baidu-search", "guide/free-ebook-sources"]
+  "related": ["guide/quark-search", "guide/baidu-search", "guide/free-ebook-sources", "guide/search-no-results", "guide/search-result-filter"]
 }

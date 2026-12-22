@@ -57,7 +57,7 @@
 
 ## 三、50 篇选题库
 
-图例：✅ 已完成（26）｜📋 待写（24）
+图例：✅ 已完成（35）｜📋 待写（15）
 
 ### A. 平台与设备操作（18）
 | # | 状态 | slug | 主关键词 / 解决的问题 |
@@ -102,10 +102,10 @@
 | # | 状态 | slug | 主关键词 / 解决的问题 |
 | --- | --- | --- | --- |
 | 32 | ✅ | `guide/netdisk-search-keywords` | 网盘搜索关键词怎么写、搜不到怎么排查 |
-| 33 | 📋 | `guide/search-no-results` | 网盘搜索没有结果怎么办 |
-| 34 | 📋 | `guide/search-keyword-alias` | 搜不到资源时怎么换别名/译名/原名 |
-| 35 | 📋 | `guide/search-by-format` | 按文件格式搜索（pdf/epub/mp4/mkv） |
-| 36 | 📋 | `guide/search-result-filter` | 搜索结果怎么筛：时间、盘型、失效标记 |
+| 33 | ✅ | `guide/search-no-results` | 网盘搜索没有结果怎么办 |
+| 34 | ✅ | `guide/search-keyword-alias` | 搜不到资源时怎么换别名/译名/原名 |
+| 35 | ✅ | `guide/search-by-format` | 按文件格式搜索（pdf/epub/mp4/mkv） |
+| 36 | ✅ | `guide/search-result-filter` | 搜索结果怎么筛：时间、盘型、失效标记 |
 
 ### D. 安全、防骗与合规（5）
 | # | 状态 | slug | 主关键词 / 解决的问题 |
@@ -113,11 +113,11 @@
 | 37 | ✅ | `guide/avoid-netdisk-scams` | 网盘代找资源、付费进群有哪些套路 |
 | 38 | ✅ | `guide/exe-malware-safety` | 网盘资源里的 exe、bat 能不能点 |
 | 39 | ✅ | `guide/magnet-vs-netdisk` | 磁力链接和网盘分享有什么区别 |
-| 40 | 📋 | `guide/phishing-netdisk` | 假冒网盘登录页怎么识别 |
-| 41 | 📋 | `guide/copyright-risk` | 网盘资源版权风险与合规使用 |
-| 42 | 📋 | `guide/fake-client` | 网盘破解版/加速器/下载器的风险 |
-| 43 | 📋 | `guide/report-infringement` | 发现侵权分享怎么投诉 |
-| 44 | 📋 | `guide/personal-info-safety` | 用网盘分享时怎么保护个人信息 |
+| 40 | ✅ | `guide/phishing-netdisk` | 假冒网盘登录页怎么识别 |
+| 41 | ✅ | `guide/copyright-risk` | 网盘资源版权风险与合规使用 |
+| 42 | ✅ | `guide/fake-client` | 网盘破解版/加速器/下载器的风险 |
+| 43 | ✅ | `guide/report-infringement` | 发现侵权分享怎么投诉 |
+| 44 | ✅ | `guide/personal-info-safety` | 用网盘分享时怎么保护个人信息 |
 
 ### E. 合法免费来源（9）
 | # | 状态 | slug | 主关键词 / 解决的问题 |

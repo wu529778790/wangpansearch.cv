@@ -69,5 +69,5 @@
       "a": "官方客户端和部分浏览器支持断点续传，重新打开下载任务即可继续；如果换了许多方式都无法续传，重新下载前确认剩余空间和网络稳定。"
     }
   ],
-  "related": ["guide/how-to-save", "guide/insufficient-space", "guide/exe-malware-safety", "guide/transfer-failed-general"]
+  "related": ["guide/how-to-save", "guide/insufficient-space", "guide/exe-malware-safety", "guide/transfer-failed-general", "guide/fake-client"]
 }
