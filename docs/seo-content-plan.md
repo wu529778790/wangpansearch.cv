@@ -3,6 +3,7 @@
 > 适用站点：`wangpansearch.cv`（云盘搜，静态指南站）
 > 定位：中文网盘使用指南与问题排查 + 搜索入口。不写影视线索/盗版资源目录页，不碰版权敏感长尾。
 > 相关代码：`scripts/build-seo.mjs`（静态页/Schema/sitemap 生成器）、`content/pages/*.json`（内容唯一事实源）。
+> 2026-12-28 更新：原 50 篇选题建立在需求假设上，GSC 90 天实测显示报错排查/通用指南词几乎没有搜索量；新选词与砍页方案见 [keyword-selection-20261228.md](keyword-selection-20261228.md)。
 
 ## 一、基线（GSC 实测，2026-09-22 ~ 2026-12-20）
 
