@@ -64,5 +64,8 @@
       "a": "不需要。本站不提供登录，搜索、浏览结果与「获取」全程匿名。保存资源时登录的是对应网盘官方账号，与本站无关。"
     }
   ],
-  "related": ["about", "guide/how-to-save"]
+  "related": [
+    "about",
+    "guide/netdisk-recommend"
+  ]
 }

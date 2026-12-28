@@ -18,7 +18,7 @@
       </div>
       <!-- 注意 span 之间不能换行：Vue 会吃掉元素之间仅含空白的换行文本节点，
            分隔符会跟前后文字黏在一起；间距一律由 .hero-tagline__sep 的 margin 给 -->
-      <p class="hero-tagline"><span>链接失效、提取码错误、转存失败</span><span class="hero-tagline__sep" aria-hidden="true">·</span><span>先看排查说明，</span><span>再搜需要的资源</span></p>
+      <p class="hero-tagline"><span>夸克/百度网盘怎么用</span><span class="hero-tagline__sep" aria-hidden="true">·</span><span>下载提速与网盘推荐，</span><span>先看指南再搜索</span></p>
     </header>
 
     <SearchBox

@@ -2,6 +2,7 @@
   "slug": "guide/quark-transfer-failed",
   "section": "guide",
   "sectionName": "使用指南",
+  "group": "夸克网盘",
   "title": "夸克网盘转存失败怎么办：从空间、数量到分享失效逐项排查 · 云盘搜",
   "description": "点保存却提示转存失败？按顺序排查夸克网盘空间与回收站、单次文件数量或体积、分享本身失效、登录状态与客户端版本，以及文件被平台标记的情况。",
   "h1": "夸克网盘转存失败怎么排查",
@@ -71,5 +72,10 @@
       "a": "优先检查你的剩余空间和登录状态，再对比两端客户端版本；如果对方也存不了，基本可以确定是分享失效或被平台标记。"
     }
   ],
-  "related": ["guide/quark-search", "guide/how-to-save", "guide/transfer-failed-general", "guide/insufficient-space"]
+  "related": [
+    "guide/quark-how-to-use",
+    "guide/quark-web-save",
+    "guide/quark-search",
+    "guide/quark-expand-storage"
+  ]
 }

@@ -381,25 +381,40 @@ const guidePages = pages
   .filter((page) => page.slug.startsWith("guide/"))
   .sort((a, b) => a.slug.localeCompare(b.slug, "zh"));
 
-const guideBody = `<h1>网盘使用指南与问题排查</h1>
-<p class="lead">从「链接失效怎么办」到「转存失败怎么排查」，这里是我们维护的实操说明。每条都可以直接照做，不需要注册。</p>
+// 指南按主题分组（content/pages/guide-*.json 的 group 字段），未标组的归入「其他网盘与通用」
+const GROUP_ORDER = ["夸克网盘", "百度网盘", "网盘对比与推荐", "找资源技巧", "其他网盘与通用"];
+const groupOf = (page) => page.group || "其他网盘与通用";
+const guideGroups = [...new Set([...GROUP_ORDER, ...guidePages.map(groupOf)])]
+  .map((name) => ({
+    name,
+    pages: guidePages.filter((page) => groupOf(page) === name),
+  }))
+  .filter((group) => group.pages.length);
+
+const guideBody = `<h1>网盘使用指南：平台操作、下载提速与网盘推荐</h1>
+<p class="lead">整理夸克网盘、百度网盘等常用网盘的新手操作、网页版入口与直接下载、下载提速、扩容与取消自动续费、网盘推荐和找资源技巧。每条都可以直接照做，不需要注册。</p>
+${guideGroups
+  .map(
+    (group) => `<h2>${esc(group.name)}</h2>
 <ul class="cards">
-${guidePages
+${group.pages
   .map(
     (page) => `<li><a href="/${page.slug}/"><strong>${esc(page.h1)}</strong><span>${esc(
       page.description
     )}</span></a></li>`
   )
   .join("\n")}
-</ul>
+</ul>`
+  )
+  .join("\n")}
 <p class="lead">还没找到想要的？直接回到<a href="/">搜索页</a>输入关键词。</p>`;
 
 writePage(
   "guide",
   layout({
-    title: `网盘使用指南与问题排查 · ${site.name}`,
+    title: `网盘使用指南：夸克/百度网盘操作、提速与网盘推荐 · ${site.name}`,
     description:
-      "云盘搜使用指南：判断分享链接是否失效、排查百度网盘提取码错误、解决夸克网盘转存失败，以及网盘防坑与磁力链接科普。",
+      "云盘搜使用指南：夸克网盘怎么用、网页版入口与直接下载、扩容与取消自动续费，百度网盘怎么下载到本地、提速与分享文件，以及什么网盘不限速、115资源怎么找等实操说明。",
     canonical: abs("guide"),
     body: guideBody,
     jsonLd: [

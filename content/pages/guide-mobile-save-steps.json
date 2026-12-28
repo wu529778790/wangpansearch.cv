@@ -2,6 +2,7 @@
   "slug": "guide/mobile-save-steps",
   "section": "guide",
   "sectionName": "使用指南",
+  "group": "其他网盘与通用",
   "title": "手机端怎么把网盘资源保存到自己的网盘：夸克/百度/迅雷/UC 通用步骤 · 云盘搜",
   "description": "手机上拿到分享链接后怎么存进自己的网盘？这里给出夸克、百度、迅雷、UC 等网盘的通用操作步骤，以及跳转失败、登错账号、空间不足等常见卡点的处理办法。",
   "h1": "手机端怎么保存网盘资源到自己的网盘",
@@ -76,11 +77,9 @@
     }
   ],
   "related": [
-    "guide/quark-search",
+    "guide/quark-how-to-use",
+    "guide/baidu-download-to-local",
     "guide/quark-web-save",
-    "guide/ios-save-steps",
-    "guide/android-save-steps",
-    "guide/mobile-cloud-search-save",
-    "guide/save-not-found"
+    "guide/115-find-resources"
   ]
 }

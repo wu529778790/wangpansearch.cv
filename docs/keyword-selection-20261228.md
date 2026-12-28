@@ -91,15 +91,17 @@
 
 > 上线前每个词补一次 Keyword Planner / 百度指数月搜索量（本次未接），只保留有量或下拉有强信号的；搜一遍 Google 首页确认没有大站占满 / 没有专站做。
 
-### 2.2 降级保留（有微量曝光或作为支撑页，不单独追词）
+### 2.2 降级保留（有微量曝光或作为支撑页，不单独追词，共 3 页）
 
-`xunlei-search-save`（10 曝光，含 `xunlei wangpan` 2 曝光 pos 5.5）、`how-to-save`（6）、`mobile-save-steps`（5）、`avoid-netdisk-scams`（4）、`how-to-check-dead-link`（4）、`baidu-search`（3）、`quark-transfer-failed`（8）、`archive-password-fix`（2）、`exe-malware-safety`（1）。保留但只作 hub 支撑/内链，不再扩写。
+`xunlei-search-save`（10 曝光，含 `xunlei wangpan` 2 曝光 pos 5.5）、`quark-transfer-failed`（8 曝光）、`mobile-save-steps`（5 曝光）。保留并修正内链到新页面，不再单独扩写。
 
-### 2.3 停写 / 合并 / 下线（0 曝光且无下拉共识 ≈ 30 篇）
+> 执行时收敛：最终保留 **15 个指南页**（12 个核心页 + 上述 3 个支撑页）+ `/about/` + `/privacy/`。其余全部下线（见 2.3），不再留薄页稀释质量。
 
-`115-search-save`, `123pan-search-save`, `aliyun-search-save`, `android-save-steps`, `baidu-transfer-mobile`, `copyright-risk`, `extract-code-missing`, `fake-client`, `free-ebook-sources`, `insufficient-space`, `ios-save-steps`, `link-expired-recovery`, `magnet-vs-netdisk`, `mobile-cloud-search-save`, `netdisk-search-keywords`, `netdisk-violation-removed`, `pc-save-steps`, `personal-info-safety`, `phishing-netdisk`, `qr-code-save`, `quark-app-scan-login`, `report-infringement`, `save-not-found`, `search-by-format`, `search-keyword-alias`, `search-no-results`, `search-result-filter`, `share-link-formats`, `tianyi-search-save`, `transfer-failed-general`, `uc-search-save`, `zip-split-fix` 等。
+### 2.3 停写 / 合并 / 下线（38 篇已删除，2026-12-28 执行）
 
-处理：与平台操作无关的伪需求页（安全、防坑、投诉、版权、解压、分卷、二维码、搜索技巧…）**删除或 301 到平台 hub**；平台操作页（115/迅雷/UC/阿里/123/天翼/移动…）合并进对应「平台怎么用」页或暂时保留但退出 sitemap/导航。目标：把站点收敛到 ≤15 个有需求页面。
+`115-search-save`、`123pan-search-save`、`aliyun-search-save`、`android-save-steps`、`archive-password-fix`、`avoid-netdisk-scams`、`baidu-search`、`baidu-transfer-mobile`、`copyright-risk`、`exe-malware-safety`、`extract-code-missing`、`fake-client`、`free-ebook-sources`、`how-to-check-dead-link`、`how-to-save`、`insufficient-space`、`ios-save-steps`、`link-expired-recovery`、`magnet-vs-netdisk`、`mobile-cloud-search-save`、`netdisk-search-keywords`、`netdisk-violation-removed`、`pc-save-steps`、`personal-info-safety`、`phishing-netdisk`、`qr-code-save`、`quark-app-scan-login`、`report-infringement`、`save-not-found`、`search-by-format`、`search-keyword-alias`、`search-no-results`、`search-result-filter`、`share-link-formats`、`tianyi-search-save`、`transfer-failed-general`、`uc-search-save`、`zip-split-fix`。
+
+处理：`content/pages/guide-*.json` 直接删除，不生成页面（旧 URL 返回 404；这些页面 90 天合计只有个位数曝光，无需做 301）；首页与 `/guide/` 索引同步移除入口。
 
 ### 2.4 明确不做
 
@@ -151,3 +153,13 @@
 | 夸克盘搜 | 287 | 15 | 9.9 |
 
 > 这些资源搜索词按现有定位归主站优化；新站只做 §2 的平台教程/推荐/找资源信息型词，避免两个域名抢同一批词。
+
+---
+
+## 6. 执行记录（2026-12-28）
+
+- 删除 38 个指南 JSON；重写 4 页（`quark-web-save`、`baidu-extract-code`、`download-slow`、`quark-search`）；新增 8 页（`115-find-resources`、`quark-how-to-use`、`quark-expand-storage`、`quark-cancel-subscription`、`baidu-download-to-local`、`baidu-share-files`、`baidu-cancel-subscription`、`netdisk-recommend`）；保留 3 个支撑页（`xunlei-search-save`、`quark-transfer-failed`、`mobile-save-steps`）。
+- 指南页加 `group` 字段：夸克网盘 / 百度网盘 / 网盘对比与推荐 / 找资源技巧 / 其他网盘与通用；`scripts/build-seo.mjs` 生成 `/guide/` 时按组渲染。
+- 同步更新：`content/site.json`、`index.html`（title/description/keywords/JSON-LD/首屏指南列表/Hero 文案）、`src/views/HomeView.vue` Hero tagline、`about.json`、`privacy.json`（related 指向有效页面）、`public/llms.txt`、`README.md`。
+- 构建结果：`npm run build` 生成 17 个内容页（15 指南 + about + privacy）+ `/guide/` + 404 + sitemap 共 19 条 URL；`/guide/` 按 5 组渲染 15 张卡片；旧页已不产出。
+- 待办：push → Cloudflare 自动部署；部署后 GSC 重新提交 sitemap、对 8 个新/改 URL 请求编入索引；`/about` 等已索引旧内链由搜索引擎自然更新；补 Keyword Planner 月搜索量复核。
